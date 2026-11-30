@@ -87,6 +87,49 @@ def first_num(d, *keys):
     return None
 
 
+def deep_num(obj, *names, depth=5):
+    """Recursively find the first numeric value stored under any of `names`.
+    Lets us pull a value out of a nested payload without hard-coding the exact path."""
+    if depth < 0:
+        return None
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in names and isinstance(v, (int, float)):
+                return v
+        for v in obj.values():
+            r = deep_num(v, *names, depth=depth - 1)
+            if r is not None:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = deep_num(v, *names, depth=depth - 1)
+            if r is not None:
+                return r
+    return None
+
+
+def bb_latest(bb):
+    """Most recent Body Battery value from get_body_battery()'s day payloads."""
+    try:
+        for day in (bb if isinstance(bb, list) else []):
+            arr = day.get("bodyBatteryValuesArray") or []
+            if arr:
+                for x in reversed(arr[-1]):
+                    if isinstance(x, (int, float)) and 0 <= x <= 100:
+                        return x
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def dump(label, obj, n=400):
+    """Log a truncated JSON view of a payload, for pinning down an unknown shape."""
+    try:
+        log(f"shape {label}: {json.dumps(obj, default=str)[:n]}")
+    except Exception:  # noqa: BLE001
+        log(f"shape {label}: {type(obj).__name__}")
+
+
 def keyhint(resp):
     if isinstance(resp, dict):
         return "keys=" + str(list(resp.keys())[:10])
@@ -157,24 +200,23 @@ def fetch(api: Garmin) -> dict:
             break
     if isinstance(ts, dict):
         if "vo2" not in metrics:
-            latest = ts.get("mostRecentVO2Max") or {}
-            generic = (latest.get("generic") or {}) if isinstance(latest, dict) else {}
-            v = first_num(generic, "vo2MaxPreciseValue", "vo2MaxValue")
+            v = deep_num(ts.get("mostRecentVO2Max"), "vo2MaxPreciseValue") \
+                or deep_num(ts.get("mostRecentVO2Max"), "vo2MaxValue") \
+                or deep_num(ts, "vo2MaxPreciseValue") or deep_num(ts, "vo2MaxValue")
             if v:
                 metrics["vo2"] = f"{round(v, 1)}"
                 log(f"ok: vo2(training_status) = {metrics['vo2']}")
-        load_block = ts.get("mostRecentTrainingLoadBalance") or {}
-        acute = None
-        if isinstance(load_block, dict):
-            for prof in (load_block.get("metricsTrainingLoadBalanceDTOMap") or {}).values():
-                acute = first_num(prof, "acuteTrainingLoad")
-                if acute:
-                    break
+            else:
+                dump("mostRecentVO2Max", ts.get("mostRecentVO2Max"))
+        acute = deep_num(ts.get("mostRecentTrainingLoadBalance"), "acuteTrainingLoad") \
+            or deep_num(ts, "acuteTrainingLoad")
         if acute:
             metrics["load"] = f"{round(acute)}"
             log(f"ok: load = {metrics['load']}")
+        else:
+            dump("mostRecentTrainingLoadBalance", ts.get("mostRecentTrainingLoadBalance"))
     if "vo2" not in metrics:
-        log("empty: vo2 (both max_metrics and training_status)")
+        log("empty: vo2 (max_metrics + training_status)")
     if "load" not in metrics:
         log(f"empty: load ({keyhint(ts)})")
 
@@ -205,30 +247,42 @@ def fetch(api: Garmin) -> dict:
     if rhr:
         metrics["rhr"] = f"{rhr}"
 
-    # ---- Body Battery + weight (+ RHR fallback) --------------------------
-    def stats_x(r):
-        return r  # keep whole dict; we pull several fields below
-    stats = None
+    # ---- Body Battery + weight -------------------------------------------
+    # Iterate dates: "today" stats often omit Body Battery even when yesterday
+    # has it. Fall back to the dedicated body-battery endpoint if still absent.
+    battery_v = weight_v = rhr_v = None
+    last_stats = None
     for d in dates:
-        stats = safe(api.get_stats_and_body, d, label="stats_and_body")
-        if stats:
+        s = safe(api.get_stats_and_body, d, label="stats_and_body")
+        if isinstance(s, dict):
+            last_stats = s
+            if battery_v is None:
+                battery_v = deep_num(s, "bodyBatteryMostRecentValue", "bodyBatteryHighestValue")
+            if weight_v is None:
+                weight_v = first_num(s, "weight")
+            if rhr_v is None:
+                rhr_v = first_num(s, "restingHeartRate")
+        if battery_v:
             break
-    if isinstance(stats, dict):
-        bb = first_num(stats, "bodyBatteryMostRecentValue", "bodyBatteryHighestValue")
-        if bb:
-            metrics["battery"] = f"{round(bb)}"
-            log(f"ok: battery = {metrics['battery']}")
-        wt = first_num(stats, "weight")  # grams
-        if wt:
-            metrics["weight"] = f"{round(wt / 1000, 1)}"
-            log(f"ok: weight = {metrics['weight']}")
-        if "rhr" not in metrics:
-            rv = first_num(stats, "restingHeartRate")
-            if rv:
-                metrics["rhr"] = f"{round(rv)}"
-                log(f"ok: rhr(stats) = {metrics['rhr']}")
-    if "battery" not in metrics:
-        log(f"empty: battery ({keyhint(stats)})")
+    if battery_v is None:
+        for d in dates:
+            bb = safe(api.get_body_battery, d, d, label="body_battery")
+            battery_v = bb_latest(bb)
+            if battery_v:
+                break
+            if bb:
+                dump("body_battery", bb)
+    if battery_v:
+        metrics["battery"] = f"{round(battery_v)}"
+        log(f"ok: battery = {metrics['battery']}")
+    else:
+        log(f"empty: battery ({keyhint(last_stats)})")
+    if weight_v:
+        metrics["weight"] = f"{round(weight_v / 1000, 1)}"
+        log(f"ok: weight = {metrics['weight']}")
+    if "rhr" not in metrics and rhr_v:
+        metrics["rhr"] = f"{round(rhr_v)}"
+        log(f"ok: rhr(stats) = {metrics['rhr']}")
 
     # ---- Training readiness score ---------------------------------------
     def readiness_x(r):
@@ -291,20 +345,22 @@ def fetch(api: Garmin) -> dict:
                 weekly[sport] += dist_m / 1000
 
             if len(sessions) < 6:
-                # discipline-appropriate headline metric
+                # discipline-appropriate headline metric; guard bad / indoor data
                 metric = ""
-                if sport == "swim" and dist_m:
+                if sport == "swim" and 0 < dist_m <= 10000:
                     metric = fmt_time(dur_s / (dist_m / 100)) + "/100m"
-                elif sport == "bike" and dur_s:
+                elif sport == "swim" and dist_m > 10000:
+                    log(f"warn: swim distance {dist_m}m implausible (type {type_key!r}); showing time only")
+                elif sport == "bike" and dist_km > 0 and dur_s:
                     pw = first_num(a, "avgPower", "averagePower")
                     metric = f"{round(pw)} W" if pw else f"{round(dist_km / (dur_s / 3600), 1)} km/h"
-                elif sport == "run" and dist_km:
+                elif sport == "run" and dist_km > 0:
                     metric = fmt_time(dur_s / dist_km) + "/km"
-                elif dist_km:
-                    metric = f"{dist_km} km"
+                if not metric and dur_s:
+                    metric = fmt_time(dur_s)  # zero-distance / indoor: show duration
                 hr = round(a.get("averageHR") or 0) or 0
                 label = f"{DAYS[dt.weekday()]} {dt.day} {MON[dt.month - 1]}" if dt else ""
-                detail = f"{dist_km} km" if dist_km else (fmt_time(dur_s) if dur_s else "")
+                detail = f"{dist_km} km" if dist_km > 0 else (fmt_time(dur_s) if dur_s else "")
                 sessions.append({
                     "date": label,
                     "sport": sport,
