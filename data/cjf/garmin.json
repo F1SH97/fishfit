@@ -1,23 +1,24 @@
 {
   "live": true,
-  "syncedAt": "2026-11-30T04:19:46+00:00",
+  "syncedAt": "2026-11-30T19:14:37+00:00",
   "source": "Garmin Connect",
   "metrics": {
-    "hrv": "100",
-    "sleep": "79",
+    "vo2": "44.3",
+    "hrv": "90",
+    "sleep": "91",
     "rhr": "43",
     "battery": "100",
     "pb5": "27:02",
     "pb10": "57:11"
   },
   "scores": {
-    "readiness": 78
+    "readiness": 99
   },
   "predictions": {
-    "k10": 3428,
+    "k10": 3430,
     "band": [
-      3342,
-      3514
+      3344,
+      3516
     ]
   },
   "sessions": [
