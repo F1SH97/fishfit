@@ -183,7 +183,8 @@
         const dt=addDays(mon0,di);
         const sessions=(wk.days&&wk.days[d]?wk.days[d]:[]).map((x,idx)=>({
           id:"w"+n+"-"+d+"-"+idx, kind:x.kind, title:x.title, target:x.target,
-          comp:x.comp||"none", status:statusFor(dt,x.kind), keystone:!!x.keystone
+          comp:x.comp||"none", status:statusFor(dt,x.kind), keystone:!!x.keystone,
+          detail:x.detail||null
         }));
         D[d]={date:shortDate(dt), sessions:sessions};
       });
@@ -700,6 +701,10 @@
       +'<div style="margin-top:14px">'+block.ex.map(ex=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:7px">'+ex.name+(ex.main?' <span class="kbadge">main lift</span>':'')+'</span></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ex.sets.map(setPill).join("")+'</div></div>').join("")+'</div>'
       +'<p style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.45">Weights are a starting guide — adjust to your level. Rest ~90s on the main lifts and keep 1–2 reps in reserve.</p>';
   }
+  // Chip label for an authored-detail session, by kind.
+  function woutLabel(kind){
+    return ({swim:"Swim set",bike:"Bike session",quality:"Run \u00b7 quality",easy:"Run \u00b7 endurance",long:"Race day",brick:"Brick + transition"})[kind] || "Session";
+  }
   // Structured endurance-session detail (swim / bike / brick) for the session modal.
   function renderWorkout(o){
     const chip='<span class="chip" style="background:rgba(79,209,197,0.12);color:var(--cool);border:1px solid rgba(79,209,197,0.3)">'+ic(o.icon||"activity",12)+' '+o.label+'</span>';
@@ -810,6 +815,7 @@
     const graded=s.comp==="hr"?"heart-rate zone":s.comp==="pace"?"pace-in-range":s.comp==="load"?"load & soreness":"completion";
     let body;
     if(isStr){ body=strengthDetail(s); }
+    else if(s.detail){ body=renderWorkout(Object.assign({icon:meta.icon,label:woutLabel(s.kind)}, s.detail)); }
     else if(s.kind==="swim"){ body=swimDetail(s); }
     else if(s.kind==="bike"){ body=bikeDetail(s); }
     else if(s.kind==="brick"){ body=brickDetail(s); }
