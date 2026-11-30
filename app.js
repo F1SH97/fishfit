@@ -792,6 +792,14 @@
     Object.keys(m).forEach(k=>{ const t=byKey(k); if(t && m[k]!=null && m[k]!=="") t.value=String(m[k]); });
     const sc=data.scores||{};
     Object.keys(sc).forEach(k=>{ const t=SCORES.find(s=>s.key===k); if(t && typeof sc[k]==="number") t.value=sc[k]; });
+    // Multi-sport recent sessions (swim/bike/run/brick) from fetch_garmin.py → the Disciplines log.
+    if(Array.isArray(data.sessions) && data.sessions.length){
+      const clean=data.sessions.filter(x=>x&&x.sport).map(x=>({
+        date:String(x.date||""), sport:String(x.sport||""), type:String(x.type||""),
+        detail:String(x.detail||""), metric:String(x.metric||""), hr:+x.hr||0
+      }));
+      if(clean.length){ SESSIONS.length=0; clean.forEach(x=>SESSIONS.push(x)); }
+    }
     state.live={ syncedAt:data.syncedAt, source:data.source };
     return true;
   }
