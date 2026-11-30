@@ -35,7 +35,7 @@ DATA = (REPO / "data").resolve()
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 PROFILE_RE = re.compile(r"[a-z0-9_-]{1,32}")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-SESSION_KEYS = ("kind", "title", "target", "comp", "keystone")
+SESSION_KEYS = ("kind", "title", "target", "comp", "keystone", "detail")
 
 
 def fail(msg: str) -> "NoReturn":  # type: ignore[valid-type]
@@ -73,6 +73,8 @@ def clean_session(s) -> dict:
     for k in ("kind", "target", "comp"):
         if k in s and not isinstance(s[k], str):
             fail(f"session.{k} must be a string")
+    if "detail" in s and not isinstance(s["detail"], dict):
+        fail("session.detail must be an object")
     out = {k: s[k] for k in SESSION_KEYS if k in s}
     out.setdefault("comp", "none")
     out.setdefault("kind", "easy")
