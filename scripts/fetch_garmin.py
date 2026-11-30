@@ -1,23 +1,35 @@
 #!/usr/bin/env python3
-"""Fetch live Garmin Connect metrics and write data/garmin.json for the dashboard.
+"""Fetch live Garmin Connect metrics and write data/<profile>/garmin.json.
+
+Triathlon-aware: pulls recovery/fitness metrics, weekly swim/bike/run volume,
+and a multi-sport recent-session list for the dashboard.
 
 This is the deployable equivalent of the taxuspt/garmin_mcp server: it reuses the
-same underlying `python-garminconnect` library that the MCP is built on, but runs
-headless in CI (GitHub Actions) instead of as an interactive MCP server, because a
-static GitHub Pages site cannot speak the MCP protocol or reach a local server.
+same underlying `python-garminconnect` library, but runs headless in CI instead
+of as an interactive MCP server, because a static GitHub Pages site cannot speak
+the MCP protocol or reach a local server.
 
-Auth is token-only by design: the GARMINTOKENS env var holds a garth token
-string minted once locally by scripts/garmin_auth.py (which handles MFA at that
-step). No Garmin email or password is ever read here or stored in CI.
+Auth is token-only by design: the GARMINTOKENS env var holds a garth token string
+minted once locally by scripts/garmin_auth.py (which handles MFA at that step).
+No Garmin email or password is ever read here or stored in CI.
 
-The script is defensive: every metric is fetched in isolation, so a single failing
-endpoint never aborts the run. If authentication itself fails it exits non-zero so
-the workflow does NOT overwrite a previously good data file.
+Robustness:
+- Every endpoint is fetched in isolation; a single failing endpoint never aborts
+  the run (safe()).
+- Day-based metrics (HRV, sleep, resting HR, Body Battery, VO2, readiness) are
+  tried for TODAY and then YESTERDAY, because early in the UTC day "today" is
+  often not populated yet even though the data exists in Garmin Connect.
+- Diagnostic logging: each metric logs `ok:` with its value or `empty:` with the
+  response's top-level keys, so one run reveals exactly what Garmin returned and
+  why a field is missing (not-recorded vs response-shape-changed).
+- If authentication itself fails it exits non-zero so the workflow does NOT
+  overwrite a previously good data file.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import warnings
 from datetime import date, datetime, timedelta, timezone
@@ -31,9 +43,6 @@ except ImportError:  # pragma: no cover
     print("ERROR: garminconnect not installed. Run: pip install -r scripts/requirements.txt", file=sys.stderr)
     sys.exit(2)
 
-# Which profile's data this run writes. Each profile has its own folder and its
-# own token secret; the workflow sets PROFILE per run. Defaults to "cjf".
-import re
 PROFILE = (os.getenv("PROFILE") or "cjf").lower()
 if not re.fullmatch(r"[a-z0-9_-]{1,32}", PROFILE):
     print(f"ERROR: invalid PROFILE {PROFILE!r}", file=sys.stderr)
@@ -48,23 +57,19 @@ def log(msg: str) -> None:
 
 
 def authenticate() -> Garmin:
-    """Return a logged-in Garmin client, or raise. Token-only — no password path."""
     tokens = os.getenv("GARMINTOKENS")
     if tokens and len(tokens.strip()) > 512:
         log("Authenticating with stored garth tokens (GARMINTOKENS).")
         api = Garmin()
         api.login(tokens.strip())
         return api
-
     raise SystemExit(
         "No GARMINTOKENS found. Mint one locally with scripts/garmin_auth.py and "
-        "store it as the GARMINTOKENS secret. (Email/password auth is intentionally "
-        "not supported here so no credentials are stored in GitHub.)"
+        "store it as the GARMINTOKENS secret."
     )
 
 
 def safe(fn, *args, default=None, label=""):
-    """Call an API method, swallowing any error and logging it."""
     try:
         return fn(*args)
     except Exception as e:  # noqa: BLE001 - one bad endpoint must not kill the run
@@ -73,7 +78,6 @@ def safe(fn, *args, default=None, label=""):
 
 
 def first_num(d, *keys):
-    """Return the first present, non-null numeric value among nested keys."""
     if not isinstance(d, dict):
         return None
     for k in keys:
@@ -83,37 +87,82 @@ def first_num(d, *keys):
     return None
 
 
+def keyhint(resp):
+    if isinstance(resp, dict):
+        return "keys=" + str(list(resp.keys())[:10])
+    if isinstance(resp, list):
+        return f"list[{len(resp)}]"
+    return type(resp).__name__
+
+
 def fmt_time(sec):
-    """Format seconds as h:mm:ss (>= 1h) or m:ss, matching how Garmin shows times."""
     sec = int(round(sec))
     h, m, s = sec // 3600, (sec % 3600) // 60, sec % 60
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+def classify(type_key: str) -> str:
+    t = (type_key or "").lower()
+    if "swim" in t:
+        return "swim"
+    if any(k in t for k in ("cycling", "biking", "bike", "_ride", "ride")):
+        return "bike"
+    if "running" in t or t in ("track_running", "trail_running", "treadmill_running"):
+        return "run"
+    if "multi_sport" in t or "triathlon" in t or "brick" in t:
+        return "brick"
+    if "strength" in t:
+        return "strength"
+    return "other"
+
+
 def fetch(api: Garmin) -> dict:
     today = date.today()
-    iso = today.isoformat()
+    dates = [today.isoformat(), (today - timedelta(days=1)).isoformat()]
     metrics: dict[str, str] = {}
     scores: dict[str, float] = {}
 
-    # ---- VO2 max ---------------------------------------------------------
-    mm = safe(api.get_max_metrics, iso, label="max_metrics")
-    if isinstance(mm, list) and mm:
-        mm = mm[0]
-    if isinstance(mm, dict):
-        gm = mm.get("generic") or {}
-        vo2 = first_num(gm, "vo2MaxPreciseValue", "vo2MaxValue")
-        if vo2:
-            metrics["vo2"] = f"{round(vo2, 1)}"
+    def day_metric(getter, label, extractor):
+        """Try getter(date) for today then yesterday; extract a number; log ok/empty."""
+        last = None
+        for d in dates:
+            resp = safe(getter, d, label=label)
+            last = resp
+            if resp:
+                try:
+                    v = extractor(resp)
+                except Exception as e:  # noqa: BLE001
+                    log(f"parse-error {label}: {e}")
+                    v = None
+                if v is not None:
+                    log(f"ok: {label} = {v} (date {d})")
+                    return v
+        log(f"empty: {label} ({keyhint(last)})")
+        return None
 
-    # ---- Training status: VO2 + acute load -------------------------------
-    ts = safe(api.get_training_status, iso, label="training_status")
+    # ---- VO2 max (max_metrics, then training_status) ---------------------
+    def vo2_from_max(resp):
+        r = resp[0] if isinstance(resp, list) and resp else resp
+        gm = (r or {}).get("generic") or {}
+        v = first_num(gm, "vo2MaxPreciseValue", "vo2MaxValue")
+        return round(v, 1) if v else None
+    vo2 = day_metric(api.get_max_metrics, "vo2(max_metrics)", vo2_from_max)
+    if vo2:
+        metrics["vo2"] = f"{vo2}"
+
+    ts = None
+    for d in dates:
+        ts = safe(api.get_training_status, d, label="training_status")
+        if ts:
+            break
     if isinstance(ts, dict):
-        latest = ts.get("mostRecentVO2Max") or {}
-        generic = (latest.get("generic") or {}) if isinstance(latest, dict) else {}
-        vo2 = first_num(generic, "vo2MaxPreciseValue", "vo2MaxValue")
-        if vo2 and "vo2" not in metrics:
-            metrics["vo2"] = f"{round(vo2, 1)}"
+        if "vo2" not in metrics:
+            latest = ts.get("mostRecentVO2Max") or {}
+            generic = (latest.get("generic") or {}) if isinstance(latest, dict) else {}
+            v = first_num(generic, "vo2MaxPreciseValue", "vo2MaxValue")
+            if v:
+                metrics["vo2"] = f"{round(v, 1)}"
+                log(f"ok: vo2(training_status) = {metrics['vo2']}")
         load_block = ts.get("mostRecentTrainingLoadBalance") or {}
         acute = None
         if isinstance(load_block, dict):
@@ -123,73 +172,85 @@ def fetch(api: Garmin) -> dict:
                     break
         if acute:
             metrics["load"] = f"{round(acute)}"
+            log(f"ok: load = {metrics['load']}")
+    if "vo2" not in metrics:
+        log("empty: vo2 (both max_metrics and training_status)")
+    if "load" not in metrics:
+        log(f"empty: load ({keyhint(ts)})")
 
     # ---- HRV -------------------------------------------------------------
-    hrv = safe(api.get_hrv_data, iso, label="hrv")
-    if isinstance(hrv, dict):
-        summ = hrv.get("hrvSummary") or {}
-        v = first_num(summ, "lastNightAvg", "weeklyAvg")
-        if v:
-            metrics["hrv"] = f"{round(v)}"
+    hrv = day_metric(api.get_hrv_data, "hrv",
+                     lambda r: (lambda v: round(v) if v else None)(first_num(r.get("hrvSummary") or {}, "lastNightAvg", "weeklyAvg")))
+    if hrv:
+        metrics["hrv"] = f"{hrv}"
 
     # ---- Sleep score -----------------------------------------------------
-    sleep = safe(api.get_sleep_data, iso, label="sleep")
-    if isinstance(sleep, dict):
-        dto = sleep.get("dailySleepDTO") or {}
-        scores_obj = dto.get("sleepScores") or {}
-        overall = scores_obj.get("overall") or {}
+    def sleep_x(r):
+        dto = r.get("dailySleepDTO") or {}
+        overall = (dto.get("sleepScores") or {}).get("overall") or {}
         v = first_num(overall, "value")
-        if v:
-            metrics["sleep"] = f"{round(v)}"
+        return round(v) if v else None
+    sleep = day_metric(api.get_sleep_data, "sleep", sleep_x)
+    if sleep:
+        metrics["sleep"] = f"{sleep}"
 
     # ---- Resting HR ------------------------------------------------------
-    rhr = safe(api.get_rhr_day, iso, label="rhr")
-    if isinstance(rhr, dict):
-        allm = rhr.get("allMetrics", {}).get("metricsMap", {}) if isinstance(rhr.get("allMetrics"), dict) else {}
+    def rhr_x(r):
+        allm = r.get("allMetrics", {}).get("metricsMap", {}) if isinstance(r.get("allMetrics"), dict) else {}
         series = allm.get("WELLNESS_RESTING_HEART_RATE") or []
         if series and isinstance(series, list):
-            v = first_num(series[0], "value")
-            if v:
-                metrics["rhr"] = f"{round(v)}"
+            return (lambda v: round(v) if v else None)(first_num(series[0], "value"))
+        return (lambda v: round(v) if v else None)(first_num(r, "restingHeartRate"))
+    rhr = day_metric(api.get_rhr_day, "rhr", rhr_x)
+    if rhr:
+        metrics["rhr"] = f"{rhr}"
 
-    # ---- Body Battery + weight (daily stats) -----------------------------
-    stats = safe(api.get_stats_and_body, iso, label="stats_and_body")
+    # ---- Body Battery + weight (+ RHR fallback) --------------------------
+    def stats_x(r):
+        return r  # keep whole dict; we pull several fields below
+    stats = None
+    for d in dates:
+        stats = safe(api.get_stats_and_body, d, label="stats_and_body")
+        if stats:
+            break
     if isinstance(stats, dict):
         bb = first_num(stats, "bodyBatteryMostRecentValue", "bodyBatteryHighestValue")
         if bb:
             metrics["battery"] = f"{round(bb)}"
+            log(f"ok: battery = {metrics['battery']}")
         wt = first_num(stats, "weight")  # grams
         if wt:
             metrics["weight"] = f"{round(wt / 1000, 1)}"
-        rhr_v = first_num(stats, "restingHeartRate")
-        if rhr_v and "rhr" not in metrics:
-            metrics["rhr"] = f"{round(rhr_v)}"
+            log(f"ok: weight = {metrics['weight']}")
+        if "rhr" not in metrics:
+            rv = first_num(stats, "restingHeartRate")
+            if rv:
+                metrics["rhr"] = f"{round(rv)}"
+                log(f"ok: rhr(stats) = {metrics['rhr']}")
+    if "battery" not in metrics:
+        log(f"empty: battery ({keyhint(stats)})")
 
     # ---- Training readiness score ---------------------------------------
-    tr = safe(api.get_training_readiness, iso, label="training_readiness")
-    if isinstance(tr, list) and tr:
-        tr = tr[0]
-    if isinstance(tr, dict):
-        v = first_num(tr, "score")
-        if v:
-            scores["readiness"] = round(v)
+    def readiness_x(r):
+        rr = r[0] if isinstance(r, list) and r else r
+        v = first_num(rr or {}, "score")
+        return round(v) if v else None
+    rd = day_metric(api.get_training_readiness, "readiness", readiness_x)
+    if rd:
+        scores["readiness"] = rd
 
-    # ---- Race predictions (Garmin's projected finish times) --------------
+    # ---- Race predictions (kept; harmless if unused) ---------------------
     predictions: dict[str, object] = {}
     rp = safe(api.get_race_predictions, label="race_predictions")
     if isinstance(rp, list) and rp:
         rp = rp[-1]
     if isinstance(rp, dict):
         k10 = first_num(rp, "raceTime10K", "time10K", "raceTime10k")
-        k5 = first_num(rp, "raceTime5K", "time5K", "raceTime5k")
         if k10 and 900 < k10 < 12000:
             predictions["k10"] = round(k10)
             predictions["band"] = [round(k10 * 0.975), round(k10 * 1.025)]
-        if k5 and 600 < k5 < 6000:
-            predictions["k5"] = round(k5)
 
     # ---- Personal records: 5 km / 10 km bests ----------------------------
-    # Garmin personal-record typeIds: 3 = 5 km, 4 = 10 km; value is time in seconds.
     pr = safe(api.get_personal_record, label="personal_record")
     if isinstance(pr, list):
         for rec in pr:
@@ -204,17 +265,17 @@ def fetch(api: Garmin) -> dict:
             elif tid == 4 and 1200 <= val <= 7200:
                 metrics["pb10"] = fmt_time(val)
 
-    # ---- Recent running activities --------------------------------------
-    runs = []
-    weekly_km = 0.0
-    weekly_sec = 0.0
-    acts = safe(api.get_activities, 0, 20, label="activities", default=[]) or []
+    # ---- Multi-sport activities: weekly volume + recent sessions ---------
+    weekly = {"swim": 0.0, "bike": 0.0, "run": 0.0}
+    sessions: list[dict] = []
+    counts: dict[str, int] = {}
+    acts = safe(api.get_activities, 0, 30, label="activities", default=[]) or []
     week_ago = datetime.now(timezone.utc) - timedelta(days=7)
     for a in acts if isinstance(acts, list) else []:
         try:
-            atype = ((a.get("activityType") or {}).get("typeKey") or "").lower()
-            if "running" not in atype and atype not in ("track_running", "trail_running", "treadmill_running"):
-                continue
+            type_key = (a.get("activityType") or {}).get("typeKey") or ""
+            sport = classify(type_key)
+            counts[sport] = counts.get(sport, 0) + 1
             dist_m = a.get("distance") or 0
             dur_s = a.get("duration") or 0
             dist_km = round(dist_m / 1000, 1)
@@ -226,26 +287,59 @@ def fetch(api: Garmin) -> dict:
                     break
                 except ValueError:
                     continue
-            # weekly rollup
-            if dt and dt.replace(tzinfo=timezone.utc) >= week_ago:
-                weekly_km += dist_m / 1000
-                weekly_sec += dur_s
-            if len(runs) < 5 and dist_km > 0:
-                pace_sec = round(dur_s / dist_km) if dist_km else 0
+            if dt and dt.replace(tzinfo=timezone.utc) >= week_ago and sport in weekly:
+                weekly[sport] += dist_m / 1000
+
+            if len(sessions) < 6:
+                # discipline-appropriate headline metric
+                metric = ""
+                if sport == "swim" and dist_m:
+                    metric = fmt_time(dur_s / (dist_m / 100)) + "/100m"
+                elif sport == "bike" and dur_s:
+                    pw = first_num(a, "avgPower", "averagePower")
+                    metric = f"{round(pw)} W" if pw else f"{round(dist_km / (dur_s / 3600), 1)} km/h"
+                elif sport == "run" and dist_km:
+                    metric = fmt_time(dur_s / dist_km) + "/km"
+                elif dist_km:
+                    metric = f"{dist_km} km"
+                hr = round(a.get("averageHR") or 0) or 0
                 label = f"{DAYS[dt.weekday()]} {dt.day} {MON[dt.month - 1]}" if dt else ""
-                runs.append({
+                detail = f"{dist_km} km" if dist_km else (fmt_time(dur_s) if dur_s else "")
+                sessions.append({
                     "date": label,
-                    "type": (a.get("activityName") or "Run")[:24],
-                    "dist": dist_km,
-                    "paceSec": pace_sec,
-                    "hr": round(a.get("averageHR") or 0) or None,
-                    "tag": "",
+                    "sport": sport,
+                    "type": (a.get("activityName") or sport.title())[:28],
+                    "detail": detail,
+                    "metric": metric or "—",
+                    "hr": hr,
                 })
         except Exception as e:  # noqa: BLE001
             log(f"skip activity: {e}")
 
-    if weekly_km > 0:
-        metrics["wdist"] = f"{round(weekly_km)}"
+    log(f"activities: {len(acts) if isinstance(acts, list) else 0} fetched, by sport {counts}")
+    if weekly["swim"] > 0:
+        metrics["swimdist"] = f"{round(weekly['swim'], 1)}"
+        log(f"ok: swimdist = {metrics['swimdist']}")
+    else:
+        log("empty: swimdist (no swim activities in last 7 days)")
+    if weekly["bike"] > 0:
+        metrics["bikedist"] = f"{round(weekly['bike'])}"
+        log(f"ok: bikedist = {metrics['bikedist']}")
+    else:
+        log("empty: bikedist (no bike activities in last 7 days)")
+    if weekly["run"] > 0:
+        metrics["rundist"] = f"{round(weekly['run'])}"
+        metrics["wdist"] = f"{round(weekly['run'])}"
+        log(f"ok: rundist = {metrics['rundist']}")
+    else:
+        log("empty: rundist (no run activities in last 7 days)")
+
+    # ---- CSS / FTP are not directly exposed by python-garminconnect ------
+    # Logged so we know to derive them (CSS from a swim test set, FTP from a
+    # cycling power test) in a follow-up once we see what the activity payloads
+    # actually carry.
+    log("note: css (swim critical speed) not pulled — no direct Garmin endpoint; derive later")
+    log("note: ftp (bike) not pulled — no direct Garmin endpoint; derive later")
 
     out = {
         "live": True,
@@ -254,8 +348,9 @@ def fetch(api: Garmin) -> dict:
         "metrics": metrics,
         "scores": scores,
         "predictions": predictions,
-        "runs": runs,
+        "sessions": sessions,
     }
+    log(f"SUMMARY metrics={sorted(metrics)} scores={sorted(scores)} sessions={len(sessions)}")
     return out
 
 
@@ -270,7 +365,7 @@ def main() -> int:
         return 1
 
     data = fetch(api)
-    n = len(data["metrics"]) + len(data["scores"]) + len(data["runs"]) + len(data["predictions"])
+    n = len(data["metrics"]) + len(data["scores"]) + len(data["sessions"]) + len(data["predictions"])
     if n == 0:
         log("Authenticated but fetched zero data points; leaving existing file untouched.")
         return 1
@@ -278,7 +373,7 @@ def main() -> int:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(data, indent=2) + "\n")
     log(f"Wrote {OUT_PATH} ({len(data['metrics'])} metrics, "
-        f"{len(data['scores'])} scores, {len(data['runs'])} runs).")
+        f"{len(data['scores'])} scores, {len(data['sessions'])} sessions).")
     return 0
 
 
