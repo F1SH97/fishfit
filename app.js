@@ -198,10 +198,14 @@
   function applyPlan(plan){
     if(!plan || !Array.isArray(plan.weeks) || !plan.weeks.length) return false;
     BLOCK_START=new Date(plan.blockStart+"T00:00:00");
-    CURRENT_WEEK=Math.min(Math.max(1, plan.currentWeek||1), plan.weeks.length);
+    // Current week = where we are in the block by the calendar, so it advances on
+    // its own as the weeks pass; fall back to the plan's currentWeek if needed.
+    const elapsed=Math.floor((Date.now()-BLOCK_START.getTime())/(7*86400000));
+    const byDate=isFinite(elapsed)?elapsed+1:(plan.currentWeek||1);
+    CURRENT_WEEK=Math.min(Math.max(1, byDate), plan.weeks.length);
     PHASES=phasesFromPlan(plan);
     state.schedule=buildScheduleFromPlan(plan);
-    state.week=Math.min(Math.max(1, state.week), plan.weeks.length);
+    state.week=CURRENT_WEEK;   // open on the current week, not the stale demo default
     return true;
   }
   function guardrails(week){ const out=[]; for(let i=0;i<DAYS.length-1;i++){ const a=week[DAYS[i]].sessions.some((s)=>HARD.indexOf(s.kind)>=0); const b=week[DAYS[i+1]].sessions.some((s)=>HARD.indexOf(s.kind)>=0); if(a&&b) out.push(DAYS[i]+" and "+DAYS[i+1]+" are back-to-back hard days — 48h between hard efforts is the target."); } return out; }
