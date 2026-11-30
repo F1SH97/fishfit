@@ -8,14 +8,6 @@
       "days": {
         "Mon": [
           {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
-          {
             "kind": "swim",
             "title": "Swim · technique · 1600m",
             "target": "Drills + 50–100m form efforts · fix catch & bilateral breathing",
@@ -28,40 +20,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 aerobic 70′ + 4×20″ spin-ups",
             "target": "Aerobic HR 135–150 · smooth cadence",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 1700m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 6×20″ strides + tempo 10′",
             "target": "Relaxed speed + steady ~6:00/km",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 6 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1000m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -74,10 +80,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 6 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -87,14 +93,6 @@
       "quality": "Bike Z2 + swim form",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 1800m",
@@ -108,40 +106,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 aerobic 70′ + 4×20″ spin-ups",
             "target": "Aerobic HR 135–150 · smooth cadence",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 1900m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 6×20″ strides + tempo 10′",
             "target": "Relaxed speed + steady ~6:00/km",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 7 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1100m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -154,27 +166,19 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 7 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
     },
     {
       "phase": "Base",
-      "quality": "Brick 40/3 + transitions",
+      "quality": "Brick 42/3 + transitions",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 1900m",
@@ -188,40 +192,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 aerobic 70′ + 4×20″ spin-ups",
             "target": "Aerobic HR 135–150 · smooth cadence",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2000m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 5 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 6×20″ strides + tempo 10′",
             "target": "Relaxed speed + steady ~6:00/km",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 8 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1100m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -234,10 +252,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 8 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -247,14 +265,6 @@
       "quality": "Deload / mobility",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 1500m",
@@ -268,40 +278,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 easy 50′",
             "target": "Aerobic HR 135–150 · flush the legs",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 1600m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · easy + 4 strides",
             "target": "Loosen up · no strain",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 6 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 900m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -314,10 +338,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 6 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -327,14 +351,6 @@
       "quality": "Bike threshold 4×6′",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2000m",
@@ -348,40 +364,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 4–5×6′ @ threshold · 3′ easy",
             "target": "Controlled hard · HR 160–170",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2100m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 5 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · tempo 2×10′ @ ~5:50/km",
             "target": "Comfortably hard · controlled",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 8 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1200m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -394,10 +424,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 8 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -407,14 +437,6 @@
       "quality": "Run tempo 2×10′",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2100m",
@@ -428,40 +450,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 4–5×6′ @ threshold · 3′ easy",
             "target": "Controlled hard · HR 160–170",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2300m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 5 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · tempo 2×10′ @ ~5:50/km",
             "target": "Comfortably hard · controlled",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 9 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1300m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -474,10 +510,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 9 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -487,14 +523,6 @@
       "quality": "Brick 56/4 (keystone)",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2200m",
@@ -508,40 +536,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 4–5×6′ @ threshold · 3′ easy",
             "target": "Controlled hard · HR 160–170",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2400m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · tempo 2×10′ @ ~5:50/km",
             "target": "Comfortably hard · controlled",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 10 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1300m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -555,10 +597,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 10 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -568,14 +610,6 @@
       "quality": "Deload / reset",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 1800m",
@@ -589,40 +623,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 easy 50′",
             "target": "Aerobic HR 135–150 · flush the legs",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 1900m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · easy + 4 strides",
             "target": "Loosen up · no strain",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 7 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1100m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -635,10 +683,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 7 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -648,14 +696,6 @@
       "quality": "Bike 3×10′ + CSS swim",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2200m",
@@ -669,40 +709,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 4–5×6′ @ threshold · 3′ easy",
             "target": "Controlled hard · HR 160–170",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2400m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · tempo 2×10′ @ ~5:50/km",
             "target": "Comfortably hard · controlled",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 11 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1300m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -715,10 +769,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 11 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -728,14 +782,6 @@
       "quality": "Run 3×2k @ race pace",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2300m",
@@ -749,40 +795,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 3×10′ @ race effort · 5′ easy",
             "target": "Goal race-watt feel · strong & even",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2600m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 3×2 km @ ~6:00/km",
             "target": "Goal 10k pace off fresh legs",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 11 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1400m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -796,10 +856,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 11 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -809,14 +869,6 @@
       "quality": "Brick 64/5",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2400m",
@@ -830,40 +882,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 3×10′ @ race effort · 5′ easy",
             "target": "Goal race-watt feel · strong & even",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2700m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 3×2 km @ ~6:00/km",
             "target": "Goal 10k pace off fresh legs",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 12 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1400m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -876,10 +942,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 12 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -889,14 +955,6 @@
       "quality": "Race-sim brick",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2400m",
@@ -910,40 +968,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 3×10′ @ race effort · 5′ easy",
             "target": "Goal race-watt feel · strong & even",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2700m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 3×2 km @ ~6:00/km",
             "target": "Goal 10k pace off fresh legs",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 13 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1400m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -957,10 +1029,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 13 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -970,14 +1042,6 @@
       "quality": "Peak brick 70/5",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2500m",
@@ -991,40 +1055,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 3×10′ @ race effort · 5′ easy",
             "target": "Goal race-watt feel · strong & even",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2800m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 6 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 3×2 km @ ~6:00/km",
             "target": "Goal 10k pace off fresh legs",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 12 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1500m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -1038,10 +1116,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 12 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -1051,14 +1129,6 @@
       "quality": "Deload / sharpen",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 2000m",
@@ -1072,40 +1142,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · Z2 easy 50′",
             "target": "Aerobic HR 135–150 · flush the legs",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 2100m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · easy + 4 strides",
             "target": "Loosen up · no strain",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 9 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 1200m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -1118,10 +1202,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 9 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -1131,14 +1215,6 @@
       "quality": "Taper — sharp & short",
       "days": {
         "Mon": [
-          {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery",
-            "comp": "none"
-          }
-        ],
-        "Tue": [
           {
             "kind": "swim",
             "title": "Swim · technique · 1500m",
@@ -1152,40 +1228,54 @@
             "comp": "load"
           }
         ],
-        "Wed": [
+        "Tue": [
           {
             "kind": "bike",
             "title": "Bike · 40′ + 3×3′ @ race effort",
             "target": "Legs sharp, volume low",
             "comp": "hr"
-          }
-        ],
-        "Thu": [
+          },
           {
             "kind": "swim",
             "title": "Swim · endurance/CSS · 1600m",
             "target": "CSS-pace sets · hold form when tired",
             "comp": "pace"
-          },
-          {
-            "kind": "easy",
-            "title": "Run · easy 4 km",
-            "target": "Conversational · aerobic HR, protect the shins",
-            "comp": "hr"
           }
         ],
-        "Fri": [
-          {
-            "kind": "push",
-            "title": "Strength · upper + core",
-            "target": "Maintain · low soreness before the weekend",
-            "comp": "load"
-          },
+        "Wed": [
           {
             "kind": "quality",
             "title": "Run · 4×400 m @ 5k effort",
             "target": "Sharp & short, full recovery",
             "comp": "pace"
+          }
+        ],
+        "Thu": [
+          {
+            "kind": "easy",
+            "title": "Run · endurance 7 km",
+            "target": "Aerobic · easy HR, steady fuelling to train out cramp, mind the shins",
+            "comp": "hr"
+          },
+          {
+            "kind": "push",
+            "title": "Strength · upper + core",
+            "target": "Maintain · low soreness",
+            "comp": "load"
+          }
+        ],
+        "Fri": [
+          {
+            "kind": "swim",
+            "title": "Swim · easy · 900m",
+            "target": "Relaxed technique · stay loose",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility & activation",
+            "target": "Loosen up before the brick",
+            "comp": "none"
           }
         ],
         "Sat": [
@@ -1198,10 +1288,10 @@
         ],
         "Sun": [
           {
-            "kind": "long",
-            "title": "Run · long 7 km",
-            "target": "Aerobic · easy HR, steady fuelling to train out cramp",
-            "comp": "hr"
+            "kind": "rest",
+            "title": "Rest",
+            "target": "Full recovery",
+            "comp": "none"
           }
         ]
       }
@@ -1212,32 +1302,32 @@
       "days": {
         "Mon": [
           {
-            "kind": "rest",
-            "title": "Rest",
-            "target": "Full recovery · easy week",
+            "kind": "swim",
+            "title": "Swim · 1000m easy + feel",
+            "target": "Loosen up, stay smooth",
+            "comp": "none"
+          },
+          {
+            "kind": "mobility",
+            "title": "Mobility",
+            "target": "Gentle · prime, don't fatigue",
             "comp": "none"
           }
         ],
         "Tue": [
           {
-            "kind": "swim",
-            "title": "Swim · 1200m easy + feel",
-            "target": "Short efforts, stay smooth",
-            "comp": "none"
-          },
-          {
-            "kind": "legs",
-            "title": "Strength · activation only",
-            "target": "Light · prime, don't fatigue",
-            "comp": "load"
-          }
-        ],
-        "Wed": [
-          {
             "kind": "bike",
             "title": "Bike · 40′ + 3×3′ @ race effort",
             "target": "Wake the legs up",
             "comp": "hr"
+          }
+        ],
+        "Wed": [
+          {
+            "kind": "quality",
+            "title": "Run · 25′ easy + 4×30″ strides",
+            "target": "Openers · relaxed & quick",
+            "comp": "pace"
           }
         ],
         "Thu": [
@@ -1251,13 +1341,13 @@
         "Fri": [
           {
             "kind": "swim",
-            "title": "Swim · 800m shakeout",
-            "target": "Easy, loosen · or rest if flat",
+            "title": "Swim · 600m shakeout",
+            "target": "Easy · or rest if flat",
             "comp": "none"
           },
           {
             "kind": "mobility",
-            "title": "Mobility & kit check",
+            "title": "Kit check",
             "target": "Rack bike, lay out gear",
             "comp": "none"
           }
