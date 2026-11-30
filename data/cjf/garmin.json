@@ -1,66 +1,59 @@
 {
   "live": true,
-  "syncedAt": "2026-08-12T07:48:02+00:00",
+  "syncedAt": "2026-11-30T03:19:54+00:00",
   "source": "Garmin Connect",
   "metrics": {
-    "vo2": "44.8",
-    "hrv": "107",
-    "sleep": "78",
-    "rhr": "42",
-    "battery": "33",
-    "pb5": "28:26",
-    "pb10": "1:03:24"
+    "pb5": "27:02",
+    "pb10": "57:11"
   },
-  "scores": {
-    "readiness": 88
-  },
+  "scores": {},
   "predictions": {
-    "k10": 3453,
+    "k10": 3428,
     "band": [
-      3367,
-      3539
+      3342,
+      3514
     ],
-    "k5": 1601
+    "k5": 1606
   },
   "runs": [
     {
-      "date": "Wed 5 Aug",
-      "type": "Brisbane - Tempo",
-      "dist": 4.0,
-      "paceSec": 381,
-      "hr": 150,
-      "tag": ""
-    },
-    {
-      "date": "Thu 30 Jul",
-      "type": "Airlie Beach Running",
-      "dist": 6.0,
-      "paceSec": 390,
-      "hr": 167,
-      "tag": ""
-    },
-    {
-      "date": "Sat 25 Jul",
+      "date": "Tue 17 Nov",
       "type": "Brisbane Running",
-      "dist": 10.0,
-      "paceSec": 380,
-      "hr": 169,
+      "dist": 3.2,
+      "paceSec": 429,
+      "hr": 151,
       "tag": ""
     },
     {
-      "date": "Mon 20 Jul",
+      "date": "Fri 13 Nov",
       "type": "Brisbane Running",
-      "dist": 4.6,
-      "paceSec": 392,
-      "hr": 162,
+      "dist": 2.5,
+      "paceSec": 317,
+      "hr": 180,
       "tag": ""
     },
     {
-      "date": "Fri 17 Jul",
+      "date": "Tue 10 Nov",
       "type": "Brisbane Running",
-      "dist": 3.0,
-      "paceSec": 415,
+      "dist": 3.6,
+      "paceSec": 339,
       "hr": 166,
+      "tag": ""
+    },
+    {
+      "date": "Wed 4 Nov",
+      "type": "Brisbane Running",
+      "dist": 5.0,
+      "paceSec": 367,
+      "hr": 182,
+      "tag": ""
+    },
+    {
+      "date": "Sat 31 Oct",
+      "type": "Brisbane Running",
+      "dist": 4.0,
+      "paceSec": 336,
+      "hr": 184,
       "tag": ""
     }
   ]
