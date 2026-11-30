@@ -107,7 +107,8 @@
     long:{icon:"footprints",color:"var(--coral)"}, strides:{icon:"footprints",color:"var(--cool)"},
     bike:{icon:"bike",color:"var(--bike)"}, push:{icon:"dumbbell",color:"var(--str)"},
     pull:{icon:"dumbbell",color:"var(--str)"}, legs:{icon:"dumbbell",color:"var(--str)"},
-    mobility:{icon:"waves",color:"var(--muted)"}, rest:{icon:"bed",color:"var(--muted)"}
+    mobility:{icon:"waves",color:"var(--muted)"}, rest:{icon:"bed",color:"var(--muted)"},
+    swim:{icon:"droplets",color:"var(--cool)"}, brick:{icon:"layers",color:"var(--warm)"}
   };
   const HARD = ["quality","long","legs"];
 
@@ -404,13 +405,14 @@
   }
   function phaseColor(ph){ return ph==="Race"?"var(--good)":ph==="Peak"?"var(--coral)":ph==="Benchmark"?"var(--bike)":(ph==="Recovery"||ph==="Taper")?"var(--cool)":"var(--warm)"; }
   function phaseTimeline(){
-    return '<div class="pcard" style="padding:18px">'+cardHead("compass","Training block","17 weeks \u00b7 18 May \u2192 13 Sep \u00b7 tap a week to view it")
+    const blockSpan=PHASES.length+" weeks \u00b7 "+shortDate(BLOCK_START)+" \u2192 "+shortDate(addDays(BLOCK_START,(PHASES.length-1)*7+6))+" \u00b7 tap a week to view it";
+    return '<div class="pcard" style="padding:18px">'+cardHead("compass","Training block",blockSpan)
       +'<div class="phases">'+PHASES.map((p,i)=>{ const n=i+1,active=n===state.week,isCur=n===CURRENT_WEEK,done=n<CURRENT_WEEK,color=phaseColor(p.phase);
         return '<button class="phase'+(active?' phase-on':'')+'" data-action="jump-week" data-week="'+n+'" style="opacity:'+(done&&!active?0.55:1)+'"><div class="phase-dot" style="background:'+((active||isCur)?color:"var(--track)")+';box-shadow:'+(isCur?'0 0 0 4px '+color+'30':'none')+'"></div><div style="font-size:11px;font-weight:700;color:'+(active?"var(--text)":"var(--muted)")+'">'+p.wk+'</div><div style="font-size:9px;color:var(--muted)">'+p.date+'</div><div class="phase-tag" style="color:'+color+';border-color:'+color+'44">'+p.phase+'</div><div style="font-size:8.5px;color:var(--muted);margin-top:4px;line-height:1.25">'+p.quality+'</div></button>';
       }).join("")+'</div></div>';
   }
   function sessionCard(s, day){
-    const meta=SPORT[s.kind];
+    const meta=SPORT[s.kind]||{icon:"dumbbell",color:"var(--str)"};
     const sIcon=s.status==="done"?"check-circle-2":s.status==="today"?"radio":s.status==="moved"?"arrow-right-left":"circle";
     const sColor=s.status==="done"?"var(--good)":s.status==="today"?"var(--warm)":s.status==="moved"?"var(--bike)":"var(--muted)";
     const movable=s.comp!=="none"&&s.kind!=="rest";
@@ -435,7 +437,7 @@
     const nav='<div class="pcard" style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div style="display:flex;align-items:center;gap:12px">'
       +'<button class="iconbtn" data-action="week-prev"'+(state.week<=1?' disabled':'')+'>'+ic("chevron-left",16)+'</button>'
       +'<div><span style="display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:600;font-size:14px">'+ic("calendar",16)+' Week '+state.week+' \u00b7 '+phase.phase+(state.week===CURRENT_WEEK?' <span class="chip" style="padding:3px 8px;font-size:10px;background:rgba(242,165,75,0.12);color:var(--warm);border:1px solid rgba(242,165,75,0.3)">this week</span>':'')+'</span><div style="font-size:11.5px;color:var(--muted);margin-top:3px">'+WEEK_RANGE(state.week)+' \u00b7 move any session, the plan stays intact</div></div>'
-      +'<button class="iconbtn" data-action="week-next"'+(state.week>=17?' disabled':'')+'>'+ic("chevron-right",16)+'</button></div>'
+      +'<button class="iconbtn" data-action="week-next"'+(state.week>=PHASES.length?' disabled':'')+'>'+ic("chevron-right",16)+'</button></div>'
       +'<span class="chip">'+ic("info",12)+' Matches by session, not day</span></div>'
       +warns.map(w=>'<div class="warn">'+ic("alert-triangle",14)+' '+w+'</div>').join("")
       +weekBoard(week)+'</div>';
@@ -599,7 +601,7 @@
   }
   function findSession(id){
     if(id==="push-demo") return {kind:"push",title:"Strength \u00b7 Push (last session)",target:"Maintain \u00b7 low soreness",comp:"load"};
-    for(let w=1;w<=17;w++){ const wk=state.schedule[w]; for(const d of DAYS){ const s=wk[d].sessions.find(x=>x.id===id); if(s) return s; } }
+    for(let w=1;w<=PHASES.length;w++){ const wk=state.schedule[w]; if(!wk) continue; for(const d of DAYS){ const s=wk[d].sessions.find(x=>x.id===id); if(s) return s; } }
     return null;
   }
   function strengthDetail(){
@@ -706,7 +708,7 @@
     else if(a==="overlay"){ if(e.target===t){ state.modal=null; renderModal(); } }
     else if(a==="jump-week"){ state.week=+t.getAttribute("data-week"); render(); }
     else if(a==="week-prev"){ state.week=Math.max(1,state.week-1); render(); }
-    else if(a==="week-next"){ state.week=Math.min(17,state.week+1); render(); }
+    else if(a==="week-next"){ state.week=Math.min(PHASES.length,state.week+1); render(); }
     else if(a==="save-1rm"){ saveTested(t.getAttribute("data-lift"),t); }
     else if(a==="est-1rm"){ saveEstimate(t.getAttribute("data-lift"),t); }
   });
