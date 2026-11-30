@@ -206,13 +206,41 @@
   }
   function guardrails(week){ const out=[]; for(let i=0;i<DAYS.length-1;i++){ const a=week[DAYS[i]].sessions.some((s)=>HARD.indexOf(s.kind)>=0); const b=week[DAYS[i+1]].sessions.some((s)=>HARD.indexOf(s.kind)>=0); if(a&&b) out.push(DAYS[i]+" and "+DAYS[i+1]+" are back-to-back hard days — 48h between hard efforts is the target."); } return out; }
 
-  const PUSH_SETS = [
-    {name:"Barbell Bench Press",src:"garmin",sets:[[60,8],[65,6],[70,5]],main:true},
-    {name:"Overhead Press",src:"garmin",sets:[[40,8],[42.5,6]]},
-    {name:"Incline DB Press",src:"garmin",flag:"auto-detected \u00b7 check name",sets:[[24,10],[26,8]]},
-    {name:"Cable Fly",src:"garmin",sets:[[15,12],[15,12],[15,11]]},
-    {name:"Triceps Pushdown",src:"manual",sets:[[27.5,12],[27.5,10]]}
-  ];
+  // Prescribed strength work per session kind \u2014 the session-detail modal reads
+  // the block matching the session's `kind` (legs / push / pull) so the exercises
+  // always match the session label. Weights are starting guides.
+  const STRENGTH_SETS = {
+    legs: { label:"Lower body + core", liftName:"Back Squat", ex:[
+      {name:"Back Squat", main:true, sets:[[80,5],[90,5],[100,3]]},
+      {name:"Romanian Deadlift", sets:[[70,8],[80,8]]},
+      {name:"Walking Lunges", sets:[[20,12],[20,12]]},
+      {name:"Standing Calf Raise", sets:[[60,15],[60,15],[60,15]]},
+      {name:"Seated Calf Raise", sets:[[40,15],[40,15]]},
+      {name:"Hamstring Curl", sets:[[35,12],[35,12]]},
+      {name:"Hanging Knee Raise", sets:[["-",15],["-",15]]},
+      {name:"Plank", sets:[["-","45s"],["-","45s"],["-","45s"]]}
+    ]},
+    push: { label:"Upper push + core", liftName:"Bench Press", ex:[
+      {name:"Barbell Bench Press", main:true, sets:[[60,8],[65,6],[70,5]]},
+      {name:"Overhead Press", sets:[[40,8],[42.5,6]]},
+      {name:"Incline DB Press", sets:[[24,10],[26,8]]},
+      {name:"Weighted Dips", sets:[["BW",10],["BW",8]]},
+      {name:"Lateral Raise", sets:[[10,15],[10,15],[10,12]]},
+      {name:"Triceps Pushdown", sets:[[27.5,12],[27.5,10]]},
+      {name:"Cable Woodchop", sets:[[15,12],[15,12]]},
+      {name:"Plank", sets:[["-","45s"],["-","45s"]]}
+    ]},
+    pull: { label:"Upper pull + core", liftName:"Deadlift", ex:[
+      {name:"Deadlift", main:true, sets:[[100,5],[110,3],[120,2]]},
+      {name:"Pull-ups", sets:[["BW",8],["BW",7],["BW",6]]},
+      {name:"Barbell Row", sets:[[60,10],[65,8]]},
+      {name:"Lat Pulldown", sets:[[55,12],[55,10]]},
+      {name:"Face Pull", sets:[[20,15],[20,15]]},
+      {name:"Barbell Curl", sets:[[30,10],[30,10]]},
+      {name:"Hammer Curl", sets:[[14,12],[14,12]]},
+      {name:"Dead Bug", sets:[["-",12],["-",12]]}
+    ]}
+  };
   const ATTRIBUTION = [
     {block:"Weeks 1\u20136 \u00b7 Base",delta:-80,why:"Aerobic base from long runs and easy volume — VO\u2082max 44 \u2192 45.5."},
     {block:"Week 7 \u00b7 Threshold (6\u00d7800)",delta:-14,why:"First goal-pace-minus reps nudged your threshold pace down."},
@@ -649,12 +677,24 @@
     for(let w=1;w<=PHASES.length;w++){ const wk=state.schedule[w]; if(!wk) continue; for(const d of DAYS){ const s=wk[d].sessions.find(x=>x.id===id); if(s) return s; } }
     return null;
   }
-  function strengthDetail(){
-    const main=PUSH_SETS.find(e=>e.main); const top=main.sets[main.sets.length-1]; const oneRM=epley(top[0],top[1]);
-    return '<span class="chip" style="background:rgba(79,209,197,0.12);color:var(--cool);border:1px solid rgba(79,209,197,0.3)">'+ic("check-circle-2",12)+' Auto-matched to Garmin strength activity</span>'
-      +'<div class="coachbox" style="margin-top:12px;display:flex;align-items:center;gap:16px"><div><div style="font-size:11px;color:var(--muted)">Bench \u00b7 est. 1RM (Epley)</div><div class="num" style="font-size:28px;font-weight:600;color:var(--text)">'+oneRM+' <span style="font-size:13px;color:var(--muted)">kg</span></div></div><div style="font-size:11.5px;color:var(--dim);line-height:1.45">From your top logged set <b style="color:var(--text)">'+top[0]+' kg \u00d7 '+top[1]+'</b>. Updates whenever you log a heavier set in Garmin.</div></div>'
-      +'<div style="margin-top:14px">'+PUSH_SETS.map(ex=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:7px">'+ex.name+(ex.main?' <span class="kbadge">main lift</span>':'')+'</span><span class="srcbadge '+(ex.src==="manual"?"src-manual":"src-garmin")+'">'+(ex.src==="manual"?"manual":"Garmin")+'</span></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ex.sets.map(st=>'<span class="setpill num">'+st[0]+'kg \u00d7 '+st[1]+'</span>').join("")+'</div>'+(ex.flag?'<div style="font-size:10.5px;color:var(--warn);margin-top:5px;display:inline-flex;align-items:center;gap:5px">'+ic("alert-triangle",11)+' '+ex.flag+'</div>':'')+'</div>').join("")+'</div>'
-      +'<p style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.45">Garmin auto-detection isn\'t perfect — correct a mislabelled exercise on the Strength page, or enter a tested 1RM directly there.</p>';
+  function setPill(st){
+    const w=st[0], r=st[1];
+    const txt = w==="-" ? String(r) : w==="BW" ? "BW × "+r : w+"kg × "+r;
+    return '<span class="setpill num">'+txt+'</span>';
+  }
+  function strengthDetail(s){
+    const kind=(s&&s.kind) || "push";
+    const block=STRENGTH_SETS[kind] || STRENGTH_SETS.push;
+    const main=block.ex.find(e=>e.main) || block.ex[0];
+    const top=main.sets[main.sets.length-1];
+    const est=(typeof top[0]==="number") ? epley(top[0], top[1]) : null;
+    const header = est!=null
+      ? '<div class="coachbox" style="margin-top:12px;display:flex;align-items:center;gap:16px"><div><div style="font-size:11px;color:var(--muted)">'+block.liftName+' · est. 1RM (Epley)</div><div class="num" style="font-size:28px;font-weight:600;color:var(--text)">'+est+' <span style="font-size:13px;color:var(--muted)">kg</span></div></div><div style="font-size:11.5px;color:var(--dim);line-height:1.45">Based on a top set of <b style="color:var(--text)">'+top[0]+' kg × '+top[1]+'</b>. Log the session in Garmin and your 1RMs update on the Strength page.</div></div>'
+      : '';
+    return '<span class="chip" style="background:rgba(167,139,250,0.14);color:var(--str);border:1px solid rgba(167,139,250,0.35)">'+ic("dumbbell",12)+' '+block.label+' · prescribed session</span>'
+      +header
+      +'<div style="margin-top:14px">'+block.ex.map(ex=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:7px">'+ex.name+(ex.main?' <span class="kbadge">main lift</span>':'')+'</span></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ex.sets.map(setPill).join("")+'</div></div>').join("")+'</div>'
+      +'<p style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.45">Weights are a starting guide — adjust to your level. Rest ~90s on the main lifts and keep 1–2 reps in reserve.</p>';
   }
   function sessionModal(id){
     const s=findSession(id); if(!s) return "";
@@ -662,7 +702,7 @@
     const isStr=["push","pull","legs"].indexOf(s.kind)>=0;
     const graded=s.comp==="hr"?"heart-rate zone":s.comp==="pace"?"pace-in-range":s.comp==="load"?"load & soreness":"completion";
     let body;
-    if(isStr){ body=strengthDetail(); }
+    if(isStr){ body=strengthDetail(s); }
     else {
       const why={quality:"6\u00d7800 at 5:40\u20135:50 sits just under goal 10k pace — the stimulus that lifts your threshold toward sub-60. Graded on whether the reps land in the pace window.",easy:"Kept aerobic on purpose (HR 140\u2013155). Graded on time-in-zone, not pace — running these too hard is the #1 way easy days steal from your quality sessions.",long:"Aerobic base with an optional goal-pace finish. The long run is the other hard day of the week, which is why the guardrail watches what sits beside it.",bike:"Zone 2 support volume (HR 135\u2013150). Aerobic load without the impact — and the swap target if shin pain flares.",strides:"Supporting work. Light by design; the app won\'t let it drift into a hard day.",mobility:"Supporting work. Light by design.",rest:"Full recovery."}[s.kind]||"Supporting work.";
       body='<div class="coachbox"><span style="display:inline-flex;align-items:center;gap:7px;color:var(--warm);font-weight:600;font-size:12.5px">'+ic("compass",15)+' Why this session</span><p style="margin:7px 0 0;color:var(--dim);font-size:12.5px;line-height:1.5">'+why+'</p></div>';
