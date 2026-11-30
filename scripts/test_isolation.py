@@ -85,9 +85,11 @@ def main() -> int:
     snap = snapshot()
     try:
         # 1. A valid cjf patch edits ONLY cjf
+        #    (targets Wed index 0 — the first session of a day that always has one
+        #     in the live plan; keep this coordinate valid if the plan is replaced)
         before = snapshot()
         r = run({"profile": "cjf", "week": 8, "coachNote": "test",
-                 "changes": [{"day": "Wed", "op": "replace", "index": 1,
+                 "changes": [{"day": "Wed", "op": "replace", "index": 0,
                               "session": {"kind": "easy", "title": "TEST easy 40'", "target": "Conversational", "comp": "none"}}]})
         ch = changed_profiles(before)
         check("valid cjf patch succeeds", r.returncode == 0, r.stderr)
