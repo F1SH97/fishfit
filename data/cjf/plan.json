@@ -29,9 +29,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 1700m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 1700m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -58,15 +58,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1000m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -115,9 +115,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 1900m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 1900m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -144,15 +144,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1100m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -201,9 +201,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 2000m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 2000m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -230,15 +230,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1100m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -287,9 +287,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 1600m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 1600m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -316,15 +316,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 900m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -373,9 +373,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 2100m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 2100m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -402,15 +402,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1200m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -459,9 +459,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 2300m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 2300m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -488,15 +488,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1300m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -545,9 +545,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 2400m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 2400m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -574,15 +574,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1300m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -632,9 +632,9 @@
           },
           {
             "kind": "swim",
-            "title": "Swim · endurance/CSS · 1900m",
-            "target": "CSS-pace sets · hold form when tired",
-            "comp": "pace"
+            "title": "Swim · technique + speed · 1900m",
+            "target": "Drills + short 25–50m efforts · groove the stroke",
+            "comp": "none"
           }
         ],
         "Wed": [
@@ -661,15 +661,15 @@
         ],
         "Fri": [
           {
-            "kind": "swim",
-            "title": "Swim · easy · 1100m",
-            "target": "Relaxed technique · stay loose",
-            "comp": "none"
-          },
-          {
             "kind": "mobility",
             "title": "Mobility & activation",
             "target": "Loosen up before the brick",
+            "comp": "none"
+          },
+          {
+            "kind": "easy",
+            "title": "Optional · easy spin or run",
+            "target": "Only if fresh — 20–30′ very easy, otherwise rest",
             "comp": "none"
           }
         ],
@@ -749,7 +749,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1300m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -835,7 +835,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1400m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -922,7 +922,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1400m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -1008,7 +1008,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1400m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -1095,7 +1095,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1500m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -1182,7 +1182,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 1200m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
@@ -1268,7 +1268,7 @@
           {
             "kind": "swim",
             "title": "Swim · easy · 900m",
-            "target": "Relaxed technique · stay loose",
+            "target": "Relaxed aerobic + technique · stay loose",
             "comp": "none"
           },
           {
