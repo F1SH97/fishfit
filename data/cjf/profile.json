@@ -3,5 +3,18 @@
   "name": "Callum",
   "persona": "endurance-performance",
   "dashboard": "performance",
-  "race": { "name": "Bridge to Brisbane", "dist": "10 km", "date": "2026-09-13T07:00:00", "goalSec": 3600 }
+  "race": {
+    "name": "Gold Coast T100",
+    "event": "Olympic Triathlon",
+    "date": "2027-03-20T07:00:00",
+    "goal": "Sub-3:00",
+    "goalSec": 10800,
+    "splits": [
+      { "sport": "swim", "label": "Swim", "dist": "1.5 km", "targetSec": 1620, "projSec": 1740 },
+      { "sport": "t1",   "label": "T1",   "dist": "",       "targetSec": 120,  "projSec": 140 },
+      { "sport": "bike", "label": "Bike", "dist": "40 km",  "targetSec": 4440, "projSec": 4620 },
+      { "sport": "t2",   "label": "T2",   "dist": "",       "targetSec": 90,   "projSec": 100 },
+      { "sport": "run",  "label": "Run",  "dist": "10 km",  "targetSec": 3480, "projSec": 3660 }
+    ]
+  }
 }

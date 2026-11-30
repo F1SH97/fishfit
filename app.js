@@ -24,11 +24,24 @@
   const ic = (name, px) => '<span class="ic" style="--s:' + (px||16) + 'px"><i data-lucide="' + name + '"></i></span>';
 
   /* ------------------------------ fixtures ------------------------------- */
-  const RACE = { name:"Bridge to Brisbane", dist:"10 km", date:new Date("2026-09-13T07:00:00"), goalSec:3600 };
-  const TODAY = new Date("2026-07-03T00:00:00"); // anchors the demo training-block schedule
-  const daysTo = Math.max(0, Math.round((RACE.date - new Date()) / 86400000)); // live countdown to race day
-  // Live-overridable race projection (seconds for 10 km) + confidence band; updated by applyLive().
-  const PROJ = { k10: 3590, band: [3500, 3680] };
+  // Race goal — default demo; overridden from data/<profile>/profile.json (race block) in loadLiveData().
+  let RACE = {
+    name:"Gold Coast T100", event:"Olympic Triathlon",
+    date:new Date("2027-03-20T07:00:00"), goal:"Sub-3:00", goalSec:10800,
+    splits:[
+      {sport:"swim",label:"Swim",dist:"1.5 km",targetSec:1620,projSec:1740},
+      {sport:"t1",  label:"T1",  dist:"",      targetSec:120, projSec:140},
+      {sport:"bike",label:"Bike",dist:"40 km", targetSec:4440,projSec:4620},
+      {sport:"t2",  label:"T2",  dist:"",      targetSec:90,  projSec:100},
+      {sport:"run", label:"Run", dist:"10 km", targetSec:3480,projSec:3660}
+    ]
+  };
+  const TODAY = new Date("2026-07-03T00:00:00"); // anchors any legacy demo fixtures
+  const daysToRace = () => Math.max(0, Math.round((RACE.date - new Date()) / 86400000));
+  const splitSum = (k) => RACE.splits.reduce((a,s)=>a+(s[k]||0),0);  // target/proj finish seconds
+  const SPORT_ICON = { swim:"droplets", t1:"layers", bike:"bike", t2:"layers", run:"footprints" };
+  // h:mm:ss finish-time formatter (race totals/splits that run over an hour)
+  const hms = (s) => { s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60; return h>0?h+":"+pad2(m)+":"+pad2(ss):m+":"+pad2(ss); };
   // Weekly check-in destination. To point at a Claude Project later, change ONLY this
   // one value to your project URL (e.g. "https://claude.ai/project/<id>"); nothing else changes.
   const COACH_BASE = "https://claude.ai/new";
@@ -44,7 +57,12 @@
   const METRICS = [
     {key:"vo2",label:"VO\u2082 Max",icon:"gauge",unit:"",value:"46",polarity:"up",chart:"line",group:"Fitness",gen:{start:44,end:46,noise:0.4,min:40,decimals:1,seed:11}},
     {key:"load",label:"Training Load",icon:"activity",unit:"",value:"420",polarity:"neutral",chart:"line",group:"Fitness",sub:"ACWR 1.12",gen:{start:340,end:420,noise:40,min:150,seed:66}},
-    {key:"threshold",label:"Threshold Pace",icon:"zap",unit:"/km",value:"5:35",polarity:"down",chart:"line",group:"Fitness",isTime:true,gen:{start:345,end:335,noise:4,decimals:0,seed:133}},
+    {key:"css",label:"Swim CSS",icon:"droplets",unit:"/100m",value:"1:48",polarity:"down",chart:"line",group:"Swim",isTime:true,gen:{start:112,end:108,noise:2,decimals:0,seed:201}},
+    {key:"swimdist",label:"Weekly Swim",icon:"waves",unit:"km",value:"4.8",polarity:"up",chart:"bar",group:"Swim",gen:{start:3,end:6,noise:0.6,min:1.5,weekly:true,decimals:1,seed:202}},
+    {key:"ftp",label:"Bike FTP",icon:"zap",unit:"W",value:"248",polarity:"up",chart:"line",group:"Bike",gen:{start:232,end:248,noise:4,decimals:0,seed:203}},
+    {key:"bikedist",label:"Weekly Bike",icon:"route",unit:"km",value:"165",polarity:"up",chart:"bar",group:"Bike",gen:{start:110,end:185,noise:18,min:60,weekly:true,seed:204}},
+    {key:"threshold",label:"Run Threshold",icon:"zap",unit:"/km",value:"5:35",polarity:"down",chart:"line",group:"Run",isTime:true,gen:{start:345,end:335,noise:4,decimals:0,seed:133}},
+    {key:"rundist",label:"Weekly Run",icon:"footprints",unit:"km",value:"34",polarity:"up",chart:"bar",group:"Run",gen:{start:24,end:38,noise:5,min:12,weekly:true,seed:205}},
     {key:"hrv",label:"HRV",icon:"heart-pulse",unit:"ms",value:"62",polarity:"up",chart:"line",group:"Recovery",gen:{start:58,end:62,noise:5,min:40,seed:22}},
     {key:"sleep",label:"Sleep Score",icon:"moon",unit:"",value:"78",polarity:"up",chart:"line",group:"Recovery",gen:{start:74,end:78,noise:8,min:40,max:100,seed:33}},
     {key:"rhr",label:"Resting HR",icon:"heart",unit:"bpm",value:"48",polarity:"down",chart:"line",group:"Recovery",gen:{start:52,end:48,noise:2,min:42,seed:44}},
@@ -60,29 +78,30 @@
   ];
   const byKey = (k) => METRICS.find((m) => m.key === k);
 
+  // Projected FINISH time (seconds) across the block; band = confidence range. Goal line = RACE.goalSec.
   const TRAJECTORY = [
-    {wk:"W1",p:3702,lo:3660,hi:3744},{wk:"W2",p:3680,lo:3636,hi:3724},{wk:"W3",p:3655,lo:3608,hi:3702},
-    {wk:"W4",p:3628,lo:3578,hi:3678},{wk:"W5",p:3606,lo:3552,hi:3660},{wk:"W6",p:3588,lo:3528,hi:3648},
-    {wk:"W7",p:3572,lo:3508,hi:3636},{wk:"W8",p:3560,lo:3492,hi:3628},{wk:"W9",p:3552,lo:3480,hi:3624},
-    {wk:"Race",p:3548,lo:3470,hi:3626}
+    {wk:"W1",p:11100,lo:10860,hi:11400},{wk:"W3",p:10920,lo:10680,hi:11220},
+    {wk:"W5",p:10740,lo:10500,hi:11040},{wk:"W7",p:10560,lo:10320,hi:10860},
+    {wk:"W9",p:10440,lo:10200,hi:10740},{wk:"W11",p:10380,lo:10140,hi:10680},
+    {wk:"W13",p:10320,lo:10080,hi:10620},{wk:"Race",p:10260,lo:10020,hi:10560}
   ];
   const EXECUTION = { score:86, parts:[["Workout completion",92],["Target compliance",84],["Recovery compliance",80],["Consistency",88]] };
   const AGENTS = [
-    {name:"LoadCheck",icon:"activity",tone:"ok",ts:"2h ago",out:"Acute:chronic load 1.12 — inside the 0.8\u20131.3 sweet spot. Ramp is safe; hold the build."},
-    {name:"Session Timing",icon:"clock",tone:"ok",ts:"2h ago",out:"HRV settled overnight (62 ms). Best quality window is this morning — run before 9am."},
-    {name:"Recovery Read",icon:"heart-handshake",tone:"ok",ts:"6h ago",out:"Sleep 78, RHR 48, HRV normal. Fully recovered — no reason to hold back on the next threshold."},
-    {name:"Easy Day Audit",icon:"wind",tone:"warn",ts:"1d ago",out:"Sunday's easy run drifted to Z3 (avg HR 148 vs 142 cap). Ease off — easy days protect the hard ones."},
-    {name:"Race Predictor",icon:"flag",tone:"ok",ts:"3h ago",out:"Projected 10k 59:50 (58:20\u201361:20). On the right side of 60:00, but the margin is thin."},
-    {name:"Monday Review",icon:"brain",tone:"idle",ts:"Runs Mon 6am",out:"Next automated weekly review scheduled. Will summarise load, recovery, injury risk and set the plan."}
+    {name:"Split Projector",icon:"flag",tone:"ok",ts:"2h ago",out:"Projected finish 2:51:00 — inside sub-3:00 by ~9 min. The run leg is the swing factor on race day."},
+    {name:"Swim Focus",icon:"droplets",tone:"warn",ts:"3h ago",out:"Swim is your biggest gap to target (+2:00). CSS trending down — the two technique swims are working; frequency ramps to 3 at week 9."},
+    {name:"Brick Readiness",icon:"layers",tone:"ok",ts:"1d ago",out:"Run-off-bike pace held within ~10s/km of your open-run pace on the last brick. Durability is building."},
+    {name:"Transition Coach",icon:"timer",tone:"ok",ts:"1d ago",out:"T1+T2 rehearsed in every brick. ~30s on the table vs a slick race — keep drilling the swim-to-bike flow."},
+    {name:"Recovery Read",icon:"heart-handshake",tone:"ok",ts:"6h ago",out:"Sleep 78, RHR 48, HRV normal. Fully recovered — cleared for the next quality block across all three sports."},
+    {name:"Weekly Review",icon:"brain",tone:"idle",ts:"Runs Mon 6am",out:"Next automated weekly review scheduled across swim, bike and run: load, recovery and split projection."}
   ];
-  const RUNS = [
-    {date:"Sun 29 Jun",type:"Long run",dist:13.2,paceSec:405,hr:148,tag:"Drifted to Z3 late"},
-    {date:"Fri 27 Jun",type:"Easy",dist:5.1,paceSec:402,hr:138,tag:"Clean Z2"},
-    {date:"Wed 25 Jun",type:"Threshold 3\u00d78",dist:9.4,paceSec:336,hr:168,tag:"Hit target pace"},
-    {date:"Tue 24 Jun",type:"Easy",dist:6.0,paceSec:408,hr:136,tag:"Conversational"},
-    {date:"Sun 22 Jun",type:"Long run",dist:12.5,paceSec:410,hr:145,tag:"Solid aerobic"}
+  const SESSIONS = [
+    {date:"Sat 28 Nov",sport:"brick",type:"Brick · ride + run",detail:"35 km + 2 km off bike",metric:"T1→T2 drilled",hr:142},
+    {date:"Thu 26 Nov",sport:"run",type:"Endurance run",detail:"6.0 km",metric:"5:58/km",hr:146},
+    {date:"Wed 25 Nov",sport:"run",type:"Quality · strides+tempo",detail:"7.2 km",metric:"5:48/km",hr:162},
+    {date:"Tue 24 Nov",sport:"bike",type:"Z2 aerobic",detail:"38 km",metric:"HR 142",hr:142},
+    {date:"Mon 23 Nov",sport:"swim",type:"Technique",detail:"1.6 km",metric:"CSS 1:48/100m",hr:0}
   ];
-  const INTENSITY = [ {name:"Easy (Z1\u20132)",value:79,color:"var(--cool)"},{name:"Threshold (Z3\u20134)",value:15,color:"var(--warm)"},{name:"VO\u2082 / hard (Z5)",value:6,color:"var(--coral)"} ];
+  const SPORT_MIX = [ {name:"Swim",value:20,color:"var(--cool)"},{name:"Bike",value:42,color:"var(--bike)"},{name:"Run",value:28,color:"var(--coral)"},{name:"Strength",value:10,color:"var(--str)"} ];
   const INJURY = { flags:[ {label:"Acute:chronic ratio",value:"1.12",tone:"ok",note:"Balanced (0.8\u20131.3)"},{label:"Training monotony",value:"1.4",tone:"ok",note:"Varied enough"},{label:"Easy-day intensity",value:"creep",tone:"warn",note:"Z3 drift on easy runs"} ] };
 
   let PHASES = [
@@ -261,18 +280,18 @@
     return svgWrap(W,H, g+bars+xl+avg);
   }
   function trajectoryChart(){
-    const W=560,H=200,pL=46,pR=10,pT=8,pB=20; const d=TRAJECTORY; const n=d.length;
+    const W=560,H=200,pL=54,pR=10,pT=8,pB=20; const d=TRAJECTORY; const n=d.length;
     let mn=Math.min.apply(null,d.map(r=>r.lo).concat([RACE.goalSec]));
     let mx=Math.max.apply(null,d.map(r=>r.hi).concat([RACE.goalSec]));
-    const pad=(mx-mn)*0.10||30; const dom=[mn-pad, mx+pad];
+    const pad=(mx-mn)*0.10||60; const dom=[mn-pad, mx+pad];
     const x=(i)=> pL + (W-pL-pR)*(i/(n-1));
     const y=(v)=> pT + (H-pT-pB)*(1-(v-dom[0])/(dom[1]-dom[0]));
-    let g=""; for(let t=0;t<=3;t++){ const v=dom[0]+(dom[1]-dom[0])*t/3; const yy=y(v); g+='<line x1="'+pL+'" y1="'+yy+'" x2="'+(W-pR)+'" y2="'+yy+'" stroke="var(--line)"/>'; g+='<text class="cx" x="'+(pL-6)+'" y="'+(yy+3)+'" text-anchor="end">'+mmss(v)+'</text>'; }
+    let g=""; for(let t=0;t<=3;t++){ const v=dom[0]+(dom[1]-dom[0])*t/3; const yy=y(v); g+='<line x1="'+pL+'" y1="'+yy+'" x2="'+(W-pR)+'" y2="'+yy+'" stroke="var(--line)"/>'; g+='<text class="cx" x="'+(pL-6)+'" y="'+(yy+3)+'" text-anchor="end">'+hms(v)+'</text>'; }
     const up=d.map((r,i)=>x(i)+","+y(r.hi)); const lo=d.map((r,i)=>x(i)+","+y(r.lo)).reverse();
     const band='<polygon points="'+up.concat(lo).join(" ")+'" fill="var(--warm)" fill-opacity="0.14"/>';
     const line=polyline(d.map((r,i)=>x(i)+","+y(r.p)).join(" "),"var(--warm)",2.4);
     const goalY=y(RACE.goalSec);
-    const goal='<line x1="'+pL+'" y1="'+goalY+'" x2="'+(W-pR)+'" y2="'+goalY+'" stroke="var(--good)" stroke-dasharray="5 4"/><text class="cx" x="'+(W-pR)+'" y="'+(goalY-4)+'" text-anchor="end" fill="var(--good)">sub-60</text>';
+    const goal='<line x1="'+pL+'" y1="'+goalY+'" x2="'+(W-pR)+'" y2="'+goalY+'" stroke="var(--good)" stroke-dasharray="5 4"/><text class="cx" x="'+(W-pR)+'" y="'+(goalY-4)+'" text-anchor="end" fill="var(--good)">'+esc(RACE.goal)+'</text>';
     let xl=""; d.forEach((r,i)=>{ xl+='<text class="cx" x="'+x(i)+'" y="'+(H-5)+'" text-anchor="middle">'+esc(r.wk)+'</text>'; });
     return svgWrap(W,H, g+band+line+goal+xl);
   }
@@ -327,17 +346,30 @@
       +'<div style="height:4px;border-radius:4px;background:var(--track);overflow:hidden"><div style="width:'+s.value+'%;height:100%;background:'+accent+';border-radius:4px"></div></div>'
       +'<span style="font-size:11.5px;color:var(--dim);line-height:1.35">'+s.note+'</span></button>';
   }
+  function splitBreakdown(){
+    const tgt=splitSum("targetSec"), proj=splitSum("projSec");
+    const colorFor=(sp)=> sp==="swim"?"var(--cool)":sp==="bike"?"var(--bike)":sp==="run"?"var(--coral)":"var(--muted)";
+    const bar='<div style="display:flex;height:12px;border-radius:7px;overflow:hidden;margin:2px 0 12px">'+RACE.splits.map(s=>'<div title="'+esc(s.label)+'" style="width:'+(s.projSec/proj*100)+'%;background:'+colorFor(s.sport)+'"></div>').join("")+'</div>';
+    const head='<div style="display:flex;align-items:center;gap:10px;padding:0 0 6px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px"><span style="width:16px"></span><span style="flex:1">Leg</span><span style="min-width:62px;text-align:right">Target</span><span style="min-width:62px;text-align:right">Proj</span></div>';
+    const rows=RACE.splits.map(s=>{ const t=s.sport==="t1"||s.sport==="t2"; return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">'
+      +'<span style="width:16px;color:'+(t?"var(--muted)":colorFor(s.sport))+'">'+ic(SPORT_ICON[s.sport]||"dot",13)+'</span>'
+      +'<span style="flex:1;font-size:12.5px;color:'+(t?"var(--muted)":"var(--text)")+';font-weight:'+(t?"400":"600")+'">'+esc(s.label)+(s.dist?' <span style="color:var(--muted);font-weight:400">· '+esc(s.dist)+'</span>':'')+'</span>'
+      +'<span class="num" style="font-size:12.5px;color:var(--muted);min-width:62px;text-align:right">'+hms(s.targetSec)+'</span>'
+      +'<span class="num" style="font-size:12.5px;color:var(--dim);min-width:62px;text-align:right">'+hms(s.projSec)+'</span></div>'; }).join("");
+    const total='<div style="display:flex;align-items:center;gap:10px;padding:10px 0 0"><span style="width:16px"></span><span style="flex:1;font-size:13px;font-weight:700;color:var(--text)">Finish</span><span class="num" style="min-width:62px;text-align:right;font-weight:700;color:var(--good)">'+hms(tgt)+'</span><span class="num" style="min-width:62px;text-align:right;font-weight:700;color:var(--warm)">'+hms(proj)+'</span></div>';
+    return '<div>'+bar+head+rows+total+'</div>';
+  }
   function goalHero(clickable){
-    const proj=PROJ.k10, onTrack=proj<RACE.goalSec;
+    const proj=splitSum("projSec"), onTrack=proj<RACE.goalSec, margin=RACE.goalSec-proj;
     return '<div class="pcard hero-card'+(clickable?' lift':'')+'"'+(clickable?' data-action="goal"':'')+' style="padding:20px;display:grid;grid-template-columns:1.1fr 1.4fr;gap:22px'+(clickable?';cursor:pointer':'')+'">'
       +'<div style="display:flex;flex-direction:column;justify-content:space-between">'
-        +'<div><div style="display:flex;justify-content:space-between;align-items:center"><span style="display:inline-flex;align-items:center;gap:8px;color:var(--warm);font-size:12px;font-weight:600">'+ic("sunrise",15)+' RACE GOAL</span>'+(clickable?'<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)">'+ic("maximize-2",12)+' tap to explore</span>':'')+'</div>'
-        +'<h2 style="margin:8px 0 2px;font-size:22px;font-weight:600;color:var(--text)">'+RACE.name+'</h2>'
-        +'<span style="color:var(--muted);font-size:13px">'+RACE.dist+' \u00b7 '+shortDate(RACE.date)+' 2026 \u00b7 target sub-'+mmss(RACE.goalSec)+'</span></div>'
-        +'<div style="display:flex;gap:24px;margin-top:16px">'+stat(daysTo,"days out")+stat(mmss(proj),"projected",onTrack?"var(--good)":"var(--warn)")+stat("+"+mmss(RACE.goalSec-proj),"margin","var(--good)")+'</div>'
-        +'<div class="chip" style="margin-top:16px;align-self:flex-start;background:rgba(100,224,163,0.12);color:var(--good);border:1px solid rgba(100,224,163,0.3)">'+ic("check-circle-2",14)+' On track — margin is thin, hold the sharpening block</div>'
+        +'<div><div style="display:flex;justify-content:space-between;align-items:center"><span style="display:inline-flex;align-items:center;gap:8px;color:var(--warm);font-size:12px;font-weight:600">'+ic("flag",15)+' RACE GOAL</span>'+(clickable?'<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)">'+ic("maximize-2",12)+' tap to explore</span>':'')+'</div>'
+        +'<h2 style="margin:8px 0 2px;font-size:22px;font-weight:600;color:var(--text)">'+esc(RACE.name)+'</h2>'
+        +'<span style="color:var(--muted);font-size:13px">'+esc(RACE.event)+' · '+shortDate(RACE.date)+' '+RACE.date.getFullYear()+' · target '+esc(RACE.goal)+'</span></div>'
+        +'<div style="display:flex;gap:24px;margin-top:16px">'+stat(daysToRace(),"days out")+stat(hms(proj),"projected",onTrack?"var(--good)":"var(--warn)")+stat((onTrack?"+":"−")+hms(Math.abs(margin)),"vs goal",onTrack?"var(--good)":"var(--warn)")+'</div>'
+        +'<div class="chip" style="margin-top:16px;align-self:flex-start;background:rgba(100,224,163,0.12);color:var(--good);border:1px solid rgba(100,224,163,0.3)">'+ic("check-circle-2",14)+' '+(onTrack?"On track for "+esc(RACE.goal)+" — swim is the lever":"Behind goal — hold the build")+'</div>'
       +'</div>'
-      +'<div><span style="font-size:11.5px;color:var(--muted)">Projected 10 km time across the block (band = confidence range)</span><div style="height:184px;margin-top:6px">'+trajectoryChart()+'</div></div>'
+      +'<div><span style="font-size:11.5px;color:var(--muted)">Target vs projected splits — swim · T1 · bike · T2 · run</span><div style="margin-top:10px">'+splitBreakdown()+'</div></div>'
     +'</div>';
   }
   function stat(big,label,accent){ return '<div><div class="num" style="font-size:26px;font-weight:600;color:'+(accent||"var(--text)")+';line-height:1">'+big+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>'; }
@@ -353,33 +385,34 @@
     return '<div class="stack">'
       +goalHero(true)
       +section("Scores","Wrapping Garmin native metrics",'<div class="grid4">'+SCORES.map(scoreCard).join("")+'</div>')
-      +section("Key metrics","Tap any card for 7 / 30 / 90 / 365-day trends",metricGrid(["vo2","hrv","sleep","rhr","wdist","threshold"]))
-      +section("Records & strength","Personal bests and one-rep maxes",metricGrid(["pb5","pb10","bench","squat","deadlift"]))
+      +section("Swim · bike · run","Your three disciplines at a glance",metricGrid(["css","ftp","threshold","vo2"]))
+      +section("Recovery & readiness","HRV, sleep, resting HR and Body Battery",metricGrid(["hrv","sleep","rhr","battery"]))
     +'</div>';
   }
   function performanceView(){
-    return '<div class="stack">'+goalHero(true)
-      +section("Fitness","",metricGrid(["vo2","load","threshold"]))
-      +section("Running records","",metricGrid(["pb5","pb10","wdist","wtime"]))+'</div>';
+    const traj='<div class="pcard" style="padding:18px">'+cardHead("trending-down","Projected finish across the block","Lower is faster · band = confidence range")+'<div style="height:200px;margin-top:10px">'+trajectoryChart()+'</div></div>';
+    return '<div class="stack">'+goalHero(true)+traj
+      +section("Fitness","Engine metrics across all three sports",metricGrid(["vo2","load","css","ftp","threshold"]))
+      +section("Weekly volume","Distance and time by sport",metricGrid(["swimdist","bikedist","rundist","wtime"]))+'</div>';
   }
   function recoveryView(){
     return '<div class="stack">'+section("Recovery metrics","HRV, sleep, resting HR and Body Battery drive readiness",metricGrid(["hrv","sleep","rhr","battery","weight"]))+injuryCard()+'</div>';
   }
-  function runningView(){
-    const predictor='<div class="pcard" style="padding:18px">'+cardHead("flag","Race predictor","Blended model \u00b7 updates with each run")
-      +'<div style="display:flex;align-items:baseline;gap:12px;margin:14px 0 6px"><span class="num" style="font-size:40px;font-weight:600;color:var(--good)">'+mmss(PROJ.k10)+'</span><span style="color:var(--muted);font-size:13px">projected 10 km</span></div>'
-      +'<div style="font-size:12.5px;color:var(--dim)">Confidence range <b style="color:var(--text)">'+mmss(PROJ.band[0])+' \u2013 '+mmss(PROJ.band[1])+'</b></div>'
-      +'<div style="height:8px;background:var(--track);border-radius:8px;margin:12px 0;position:relative"><div style="position:absolute;left:18%;right:34%;top:0;bottom:0;background:var(--warm);opacity:.4;border-radius:8px"></div><div style="position:absolute;left:42%;top:-3px;width:3px;height:14px;background:var(--text);border-radius:3px"></div><div style="position:absolute;left:50%;top:-3px;width:2px;height:14px;background:var(--good)"></div></div>'
-      +'<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)"><span>57:00</span><span style="color:var(--good)">60:00 goal</span><span>63:00</span></div>'
-      +'<p style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.5">Riegel projection from your 5k PB blended with a VO\u2082max estimate. The band tightens after your Week 14 benchmark 5k.</p></div>';
-    const pie='<div class="pcard" style="padding:18px">'+cardHead("activity","Intensity distribution","Last 28 days \u00b7 target 80/20")
-      +'<div style="display:flex;align-items:center;gap:18px;margin-top:8px"><div style="width:150px;height:150px">'+pieChart(INTENSITY)+'</div><div style="flex:1">'
-      +INTENSITY.map(e=>'<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12.5px"><span style="width:9px;height:9px;border-radius:9px;background:'+e.color+'"></span><span style="color:var(--dim);flex:1">'+e.name+'</span><span style="color:var(--text);font-weight:600">'+e.value+'%</span></div>').join("")
-      +'<p style="font-size:11px;color:var(--good);margin-top:6px">79/21 split — right on the polarized target.</p></div></div></div>';
-    const paceCard='<div class="pcard" style="padding:18px">'+cardHead("trending-down","Pace & threshold","Recent runs \u00b7 lower is faster")+'<div style="height:210px;margin-top:12px">'+paceChart()+'</div></div>';
-    const table='<div class="pcard tbl-card" style="padding:4px"><table><thead><tr>'+["Date","Session","Dist","Pace","Avg HR","Note"].map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'
-      +RUNS.map(r=>'<tr><td style="color:var(--dim)">'+r.date+'</td><td style="color:var(--text);font-weight:500">'+r.type+'</td><td class="num" style="color:var(--dim)">'+r.dist+' km</td><td class="num" style="color:var(--text)">'+pace(r.paceSec)+'/km</td><td class="num" style="color:var(--dim)">'+r.hr+'</td><td style="color:var(--muted);font-size:11.5px">'+r.tag+'</td></tr>').join("")+'</tbody></table></div>';
-    return '<div class="stack"><div class="coach-grid">'+predictor+pie+'</div>'+paceCard+section("Recent runs","",table)+'</div>';
+  function disciplineCard(title,icon,color,keys,note){
+    return '<div class="pcard" style="padding:18px;border-top:3px solid '+color+'">'+cardHead(icon,title,note)
+      +'<div class="gridM" style="grid-template-columns:repeat(2,1fr);margin-top:12px">'+keys.map(k=>metricCard(byKey(k))).join("")+'</div></div>';
+  }
+  function disciplinesView(){
+    const swim=disciplineCard("Swim","droplets","var(--cool)",["css","swimdist"],"Your limiter — 2 technique swims now, 3 from week 9");
+    const bike=disciplineCard("Bike","bike","var(--bike)",["ftp","bikedist"],"Biggest aerobic engine · brick-focused");
+    const run=disciplineCard("Run","footprints","var(--coral)",["threshold","rundist"],"Durability + cramp-proofing off the bike");
+    const mix='<div class="pcard" style="padding:18px">'+cardHead("activity","Training time by sport","Last 28 days")
+      +'<div style="display:flex;align-items:center;gap:18px;margin-top:8px"><div style="width:150px;height:150px">'+pieChart(SPORT_MIX)+'</div><div style="flex:1">'
+      +SPORT_MIX.map(e=>'<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12.5px"><span style="width:9px;height:9px;border-radius:9px;background:'+e.color+'"></span><span style="color:var(--dim);flex:1">'+e.name+'</span><span style="color:var(--text);font-weight:600">'+e.value+'%</span></div>').join("")+'</div></div></div>';
+    const sc=(sp)=> sp==="swim"?"var(--cool)":sp==="bike"?"var(--bike)":sp==="run"?"var(--coral)":"var(--warm)";
+    const table='<div class="pcard tbl-card" style="padding:4px"><table><thead><tr>'+["Date","Sport","Session","Detail","Key","HR"].map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'
+      +SESSIONS.map(r=>'<tr><td style="color:var(--dim)">'+r.date+'</td><td style="color:'+sc(r.sport)+';font-weight:600;text-transform:capitalize">'+r.sport+'</td><td style="color:var(--text);font-weight:500">'+r.type+'</td><td class="num" style="color:var(--dim)">'+r.detail+'</td><td class="num" style="color:var(--text)">'+r.metric+'</td><td class="num" style="color:var(--dim)">'+(r.hr?r.hr:"—")+'</td></tr>').join("")+'</tbody></table></div>';
+    return '<div class="stack"><div class="agent-grid">'+swim+bike+run+'</div>'+mix+section("Recent sessions","All sports, newest first",table)+'</div>';
   }
   function strengthView(){
     const editor='<div class="pcard" style="padding:18px">'+cardHead("pencil","Enter or override your 1RM","Type a tested max, or estimate from a working set (Epley). Saved values are tagged manual.")
@@ -428,12 +461,24 @@
   function weekBoard(week){
     return '<div class="board">'+DAYS.map(d=>'<div class="col"><div class="colhead"><span style="font-weight:700;font-size:12px;color:var(--text)">'+d+'</span><span style="font-size:10px;color:var(--muted)">'+week[d].date+'</span></div>'+(week[d].sessions.length?week[d].sessions.map(s=>sessionCard(s,d)).join(""):'<div class="empty">open</div>')+'</div>').join("")+'</div>';
   }
+  function todayHero(){
+    const now=new Date(); const di=(now.getDay()+6)%7; const dname=DAYS[di];
+    const wk=state.schedule[CURRENT_WEEK]||state.schedule[state.week];
+    const sess=(wk&&wk[dname]&&wk[dname].sessions)||[];
+    const phase=(PHASES[CURRENT_WEEK-1]||{}).phase||"";
+    const full={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"}[dname]||dname;
+    const real=sess.filter(s=>s.kind!=="rest");
+    const headline=real.length?real.map(s=>s.title).join("  +  "):"Rest day — recover and reset";
+    const sub=real.length?("Today's work for Week "+CURRENT_WEEK+" ("+esc(phase)+"): "+real.map(s=>esc(s.target)).join(" · ")):"Nothing scheduled — take the full rest. It is part of the plan.";
+    const chips=(sess.length?sess:[{kind:"rest",title:"Full rest"}]).map(s=>{ const m=SPORT[s.kind]||{icon:"dot"}; return '<span class="chip">'+ic(m.icon,13)+' '+esc(s.title)+'</span>'; }).join("");
+    return '<div class="pcard" style="padding:20px;border-left:3px solid var(--cool)"><span style="display:inline-flex;align-items:center;gap:8px;color:var(--cool);font-size:12px;font-weight:600">'+ic("sunrise",15)+' TODAY · '+full.toUpperCase()+' · WEEK '+CURRENT_WEEK+'</span>'
+      +'<h2 style="margin:8px 0 6px;font-size:19px;font-weight:600;color:var(--text)">'+esc(headline)+'</h2>'
+      +'<p style="margin:0;color:var(--dim);font-size:13.5px;line-height:1.55;max-width:760px">'+sub+'</p>'
+      +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+chips+'</div></div>';
+  }
   function coachingView(){
     const week=state.schedule[state.week], phase=PHASES[state.week-1], warns=guardrails(week);
-    const today='<div class="pcard" style="padding:20px;border-left:3px solid var(--cool)"><span style="display:inline-flex;align-items:center;gap:8px;color:var(--cool);font-size:12px;font-weight:600">'+ic("sunrise",15)+' TODAY \u00b7 FRIDAY \u00b7 WEEK 7</span>'
-      +'<h2 style="margin:8px 0 6px;font-size:19px;font-weight:600;color:var(--text)">Easy aerobic day — spin, don\'t grind</h2>'
-      +'<p style="margin:0;color:var(--dim);font-size:13.5px;line-height:1.55;max-width:760px">Today is a <b style="color:var(--text)">Zone 2 ride plus mobility (HR 135\u2013150)</b> — keep it genuinely easy so tomorrow\'s 9 km long run is fresh. You\'ve already banked Wednesday\'s <b style="color:var(--text)">6\u00d7800 at 5:40\u20135:50</b>. HRV (62 ms) and Body Battery (62) both sit in normal range.</p>'
-      +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip">'+ic("bike",13)+' Zone 2 ride + mobility today</span><span class="chip">'+ic("footprints",13)+' 9 km long run tomorrow</span><span class="chip">'+ic("check-circle-2",13)+' 6\u00d7800 done Wed</span></div></div>';
+    const today=todayHero();
     const nav='<div class="pcard" style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div style="display:flex;align-items:center;gap:12px">'
       +'<button class="iconbtn" data-action="week-prev"'+(state.week<=1?' disabled':'')+'>'+ic("chevron-left",16)+'</button>'
       +'<div><span style="display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:600;font-size:14px">'+ic("calendar",16)+' Week '+state.week+' \u00b7 '+phase.phase+(state.week===CURRENT_WEEK?' <span class="chip" style="padding:3px 8px;font-size:10px;background:rgba(242,165,75,0.12);color:var(--warm);border:1px solid rgba(242,165,75,0.3)">this week</span>':'')+'</span><div style="font-size:11.5px;color:var(--muted);margin-top:3px">'+WEEK_RANGE(state.week)+' \u00b7 move any session, the plan stays intact</div></div>'
@@ -452,16 +497,18 @@
     return '<div class="stack">'+today+phaseTimeline()+nav+'<div class="coach-grid">'+exec+injuryCard()+'</div>'+agents+adaptation+'</div>';
   }
   function goalsView(){
-    const tbl='<div class="pcard tbl-card" style="padding:4px"><table><thead><tr>'+["Goal","Sport","Target","Date","Status"].map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody><tr><td style="color:var(--text);font-weight:600">Bridge to Brisbane</td><td style="color:var(--dim)">Running</td><td class="num" style="color:var(--dim)">Sub-60:00 \u00b7 10 km</td><td style="color:var(--dim)">13 Sep 2026</td><td><span class="chip" style="background:rgba(100,224,163,0.12);color:var(--good);border:1px solid rgba(100,224,163,0.3)">Active \u00b7 A race</span></td></tr></tbody></table></div>';
-    const next='<div class="pcard" style="padding:18px;border-style:dashed">'+cardHead("sparkles","Goal system — next build","Create races or performance targets")+'<p style="font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:12px;margin-bottom:0">New goals get their own baseline snapshot, adaptive dashboard, and a clickable goal-detail that attributes fitness gains back to the sessions that drove them. Races here can sync to Garmin as calendar events; the dashboard re-anchors to whichever goal is active.</p></div>';
-    return '<div class="stack"><div style="display:flex;justify-content:space-between;align-items:center">'+section("Active goal","","")+'<button class="btn-ghost">'+ic("plus",13)+' New goal</button></div>'+goalHero(true)+section("All goals","",tbl)+next+'</div>';
+    const proj=splitSum("projSec");
+    const tbl='<div class="pcard tbl-card" style="padding:4px"><table><thead><tr>'+["Goal","Discipline","Target","Date","Status"].map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody><tr><td style="color:var(--text);font-weight:600">'+esc(RACE.name)+'</td><td style="color:var(--dim)">'+esc(RACE.event)+'</td><td class="num" style="color:var(--dim)">'+esc(RACE.goal)+'</td><td style="color:var(--dim)">'+shortDate(RACE.date)+' '+RACE.date.getFullYear()+'</td><td><span class="chip" style="background:rgba(100,224,163,0.12);color:var(--good);border:1px solid rgba(100,224,163,0.3)">Active · A race</span></td></tr></tbody></table></div>';
+    const splits='<div class="pcard" style="padding:18px">'+cardHead("flag","Split targets","How "+esc(RACE.goal)+" breaks down · projected "+hms(splitSum("projSec")))+'<div style="margin-top:12px">'+splitBreakdown()+'</div></div>';
+    const next='<div class="pcard" style="padding:18px;border-style:dashed">'+cardHead("sparkles","Goal system — next build","Create races or performance targets")+'<p style="font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:12px;margin-bottom:0">New goals get their own baseline snapshot and adaptive dashboard. Races here can sync to Garmin as calendar events; the dashboard re-anchors to whichever goal is active.</p></div>';
+    return '<div class="stack">'+goalHero(true)+section("Split targets","Where the race is won and lost",splits)+section("All goals","",tbl)+next+'</div>';
   }
   function reportsView(){
-    const parts=[["Prior week","4 of 5 sessions completed. 42 km run, 2h Zone 2 riding. Wednesday's threshold hit target pace; Sunday's long run drifted to Z3 in the final 3 km."],["Recovery","HRV held in the normal band all week, RHR steady at 48. Sleep averaged 7h15 — no accumulated debt heading into the new block."],["Readiness","Training Readiness green 5 of 7 mornings. Body Battery recharging fully overnight. Cleared for a full quality week."],["Injury risk","Low. Acute:chronic 1.12, monotony 1.4. One watch item — easy-run intensity creeping into Z3. Rein in easy pace."]];
+    const parts=[["Prior week","Base week done — 2 technique swims, 2 rides, 3 runs and the Saturday brick. Swim CSS holding; the brick run came off the bike controlled."],["Recovery","HRV in the normal band all week, RHR steady at 48. Sleep averaged 7h15 — no accumulated debt into the next block."],["Readiness","Training Readiness green most mornings, Body Battery recharging overnight. Cleared for a full quality week across all three sports."],["Injury risk","Low. Acute:chronic 1.12, monotony 1.4. Watching run intensity on easy days to protect the shins."]];
     const grid='<div class="report-grid">'+parts.map(p=>'<div><div class="rlabel">'+p[0]+'</div><p class="rbody">'+p[1]+'</p></div>').join("")
-      +'<div style="grid-column:1 / -1"><div class="rlabel">This week\'s plan</div><p class="rbody">Hold the Build week as written: 6\u00d7800 Wednesday, 9 km long run Saturday. Keep easy runs by HR (140\u2013155). If shins flag over 3/10, swap Wednesday for a Zone 2 ride.</p></div></div>';
-    const review='<div class="pcard" style="padding:20px">'+cardHead("brain","Monday Review","Runs automatically every Monday 6am — here\'s last week\'s",'<span class="chip">'+ic("radio",12)+' Auto-generated</span>')+grid+'</div>';
-    const more='<div class="pcard" style="padding:18px;border-style:dashed">'+cardHead("file-text","More reports — next build","Weekly, block-end and race-readiness summaries")+'<p style="font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:12px;margin-bottom:0">Exportable weekly and block reviews, a pre-race readiness report in race week, and a post-race analysis that grades execution against your pacing plan.</p></div>';
+      +'<div style="grid-column:1 / -1"><div class="rlabel">The week ahead</div><p class="rbody">Hold the Base week as written: Saturday brick (ride + run off bike, T1→T2), Sunday full rest. Keep easy runs by HR and the two swims technique-focused — the 3rd swim comes in at week 9.</p></div></div>';
+    const review='<div class="pcard" style="padding:20px">'+cardHead("brain","Weekly Review","Runs automatically every Monday 6am",'<span class="chip">'+ic("radio",12)+' Auto-generated</span>')+grid+'</div>';
+    const more='<div class="pcard" style="padding:18px;border-style:dashed">'+cardHead("file-text","More reports — next build","Weekly, block-end and race-readiness summaries")+'<p style="font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:12px;margin-bottom:0">Exportable weekly and block reviews, a pre-race readiness report in race week, and a post-race split analysis against your pacing plan.</p></div>';
     return '<div class="stack">'+review+more+'</div>';
   }
 
@@ -587,17 +634,15 @@
       +'<p style="font-size:11px;color:var(--muted);margin-top:12px">For now this reads Garmin\'s own metric and adds a coaching layer. A custom composite is on the roadmap.</p></div>';
   }
   function goalModal(){
-    const proj=PROJ.k10, base=3696, net=proj-base;
+    const proj=splitSum("projSec"), tgt=splitSum("targetSec");
     return '<div class="modal" style="max-width:760px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div>'
-      +'<span style="display:inline-flex;align-items:center;gap:8px;color:var(--warm);font-size:12px;font-weight:600">'+ic("sunrise",15)+' RACE GOAL \u00b7 WHAT\'S DRIVING IT</span>'
-      +'<h3 style="margin:8px 0 2px;font-size:18px;font-weight:600;color:var(--text)">'+RACE.name+' — sub-'+mmss(RACE.goalSec)+'</h3>'
-      +'<span style="font-size:12.5px;color:var(--muted)">'+daysTo+' days out \u00b7 projected '+mmss(proj)+' ('+mmss(PROJ.band[0])+'\u2013'+mmss(PROJ.band[1])+')</span></div>'
+      +'<span style="display:inline-flex;align-items:center;gap:8px;color:var(--warm);font-size:12px;font-weight:600">'+ic("flag",15)+' RACE GOAL · THE SPLITS</span>'
+      +'<h3 style="margin:8px 0 2px;font-size:18px;font-weight:600;color:var(--text)">'+esc(RACE.name)+' — '+esc(RACE.goal)+'</h3>'
+      +'<span style="font-size:12.5px;color:var(--muted)">'+daysToRace()+' days out · '+esc(RACE.event)+' · projected '+hms(proj)+'</span></div>'
       +'<button class="iconbtn" data-action="close">'+ic("x",18)+'</button></div>'
-      +'<div style="height:200px;margin-top:14px">'+trajectoryChart()+'</div>'
-      +'<div class="coachbox" style="margin-top:8px;display:flex;align-items:center;gap:16px"><div><div style="font-size:11px;color:var(--muted)">Since you set this goal</div><div class="num" style="font-size:26px;font-weight:600;color:var(--good)">'+mmss(Math.abs(net))+' faster</div></div>'
-      +'<div style="font-size:12px;color:var(--dim);line-height:1.45">Your projected 10 km has moved from <b style="color:var(--text)">'+mmss(base)+'</b> to <b style="color:var(--text)">'+mmss(proj)+'</b>. Here\'s what training moved it — grouped by block, since a single session rarely shifts a race projection on its own.</div></div>'
-      +'<div style="margin-top:12px">'+ATTRIBUTION.map(a=>'<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><span class="num" style="min-width:52px;font-size:14px;font-weight:600;color:var(--good)">\u2212'+mmss(Math.abs(a.delta))+'</span><div><div style="font-size:13px;font-weight:600;color:var(--text)">'+a.block+'</div><div style="font-size:11.5px;color:var(--dim);margin-top:2px">'+a.why+'</div></div></div>').join("")+'</div>'
-      +'<div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.5;display:flex;gap:8px">'+ic("info",14)+'<span>Contributions are directional, not exact — they track how far your projected finish moved across each block, not a precise per-run credit. Your Week 14 benchmark 5k is the next big calibration and will tighten these numbers.</span></div></div>';
+      +'<div style="margin-top:14px">'+splitBreakdown()+'</div>'
+      +'<div style="height:190px;margin-top:14px">'+trajectoryChart()+'</div>'
+      +'<div class="coachbox" style="margin-top:12px;font-size:12px;color:var(--dim);line-height:1.5">Projected finish <b style="color:var(--text)">'+hms(proj)+'</b> vs target <b style="color:var(--text)">'+hms(tgt)+'</b> and goal <b style="color:var(--good)">'+esc(RACE.goal)+'</b>. The swim is your biggest gap to target — the week-9 frequency bump is built to close it.</div></div>';
   }
   function findSession(id){
     if(id==="push-demo") return {kind:"push",title:"Strength \u00b7 Push (last session)",target:"Maintain \u00b7 low soreness",comp:"load"};
@@ -626,9 +671,9 @@
   }
 
   /* ------------------------------- shell --------------------------------- */
-  const NAV_PERF = [["Dashboard","layout-dashboard"],["Performance","trending-up"],["Recovery","heart-handshake"],["Running","route"],["Strength","dumbbell"],["Coaching","compass"],["Goals","flag"],["Reports","file-text"]];
+  const NAV_PERF = [["Dashboard","layout-dashboard"],["Performance","trending-up"],["Recovery","heart-handshake"],["Disciplines","waves"],["Strength","dumbbell"],["Coaching","compass"],["Goals","flag"],["Reports","file-text"]];
   const NAV_PRENATAL = [["Dashboard","heart-handshake"],["Recovery","activity"],["Plan","calendar"]];
-  const SUBTITLE = {Dashboard:"Am I improving, recovering, and on track?",Performance:"Fitness, thresholds and records over time.",Recovery:"HRV, sleep and readiness — are you absorbing the work?",Running:"Pace, threshold, and your road to sub-60.",Strength:"Push / Pull / Legs, captured from Garmin.",Coaching:"Today's call, the week's plan, and why.",Goals:"What you're training for.",Reports:"Automated reviews and summaries.",Plan:"Gentle movement, adjusted to how you feel."};
+  const SUBTITLE = {Dashboard:"Am I improving, recovering, and on track?",Performance:"Fitness, thresholds and records over time.",Recovery:"HRV, sleep and readiness — are you absorbing the work?",Disciplines:"Swim, bike and run — where each leg stands.",Strength:"Push / Pull / Legs, captured from Garmin.",Coaching:"Today's call, the week's plan, and why.",Goals:"What you're training for.",Reports:"Automated reviews and summaries.",Plan:"Gentle movement, adjusted to how you feel."};
   const SUBTITLE_PRENATAL = {Dashboard:"Move safely — cleared, recovered, and by feel.",Recovery:"Rest, HRV and sleep — your readiness signals.",Plan:"Gentle movement, adjusted to how you feel."};
   const navItems = () => state.dashboard==="prenatal" ? NAV_PRENATAL : NAV_PERF;
   const subtitleFor = (v) => (state.dashboard==="prenatal" ? SUBTITLE_PRENATAL[v] : SUBTITLE[v]) || "";
@@ -646,7 +691,7 @@
       case "Dashboard": return dashboardView();
       case "Performance": return performanceView();
       case "Recovery": return recoveryView();
-      case "Running": return runningView();
+      case "Disciplines": return disciplinesView();
       case "Strength": return strengthView();
       case "Coaching": return coachingView();
       case "Goals": return goalsView();
@@ -665,7 +710,7 @@
       ? '<div class="banner" style="border-color:rgba(100,224,163,0.28);background:linear-gradient(90deg,rgba(100,224,163,0.10),rgba(100,224,163,0.02))"><span style="display:inline-flex;align-items:center;gap:8px;color:var(--good)">'+ic("check-circle-2",14)+' Live data from '+esc(state.live.source||"Garmin Connect")+' — last synced '+syncAgo(state.live.syncedAt)+'.</span></div>'
       : '<div class="banner"><span style="display:inline-flex;align-items:center;gap:8px">'+ic("shield-alert",14)+' Demo data shaped like real Garmin outputs. Add a GARMINTOKENS secret to sync live; the UI won\'t change.</span></div>';
     const main='<main class="main"><header class="topbar"><div><h1 style="margin:0;font-size:19px;font-weight:600;color:var(--text)">'+state.view+'</h1><span style="font-size:12px;color:var(--muted)">'+subtitleFor(state.view)+'</span></div>'
-      +'<div style="display:flex;align-items:center;gap:10px">'+(state.dashboard==="prenatal"?'<span class="chip">'+ic("heart-handshake",13)+' By feel, not pace</span>':'<span class="chip">'+ic("calendar",13)+' '+daysTo+' days to '+RACE.name+'</span>')+syncChip+'</div></header>'
+      +'<div style="display:flex;align-items:center;gap:10px">'+(state.dashboard==="prenatal"?'<span class="chip">'+ic("heart-handshake",13)+' By feel, not pace</span>':'<span class="chip">'+ic("calendar",13)+' '+daysToRace()+' days to '+esc(RACE.name)+'</span>')+syncChip+'</div></header>'
       +banner
       +'<div class="content fade">'+viewHTML()+'</div>'
       +(state.dashboard==="prenatal"?prenatalFooter():"")+'</main>';
@@ -747,28 +792,6 @@
     Object.keys(m).forEach(k=>{ const t=byKey(k); if(t && m[k]!=null && m[k]!=="") t.value=String(m[k]); });
     const sc=data.scores||{};
     Object.keys(sc).forEach(k=>{ const t=SCORES.find(s=>s.key===k); if(t && typeof sc[k]==="number") t.value=sc[k]; });
-    if(Array.isArray(data.runs) && data.runs.length){
-      const clean=data.runs.filter(r=>r&&r.dist>0).map(r=>({
-        date:String(r.date||""), type:String(r.type||"Run"),
-        dist:+r.dist||0, paceSec:+r.paceSec||0, hr:+r.hr||0, tag:String(r.tag||"")
-      }));
-      if(clean.length){ RUNS.length=0; clean.forEach(r=>RUNS.push(r)); }
-    }
-    // Live race predictor (projected 10 km) — Garmin's own prediction
-    const p=data.predictions||{};
-    if(typeof p.k10==="number" && p.k10>0){
-      PROJ.k10=Math.round(p.k10);
-      PROJ.band=(Array.isArray(p.band)&&p.band.length===2)
-        ? p.band.map(x=>Math.round(+x))
-        : [Math.round(PROJ.k10*0.975), Math.round(PROJ.k10*1.025)];
-      // Slide the trajectory curve so its final point lands on the live projection (keeps the shape)
-      const shift=PROJ.k10 - TRAJECTORY[TRAJECTORY.length-1].p;
-      TRAJECTORY.forEach(t=>{ t.p+=shift; t.lo+=shift; t.hi+=shift; });
-      // Refresh the Race Predictor agent card copy
-      const ag=AGENTS.find(a=>a.name==="Race Predictor");
-      if(ag) ag.out="Projected 10k "+mmss(PROJ.k10)+" ("+mmss(PROJ.band[0])+"–"+mmss(PROJ.band[1])+"). "
-        +(PROJ.k10<RACE.goalSec?"On the right side of "+mmss(RACE.goalSec)+".":"Above "+mmss(RACE.goalSec)+" — keep sharpening.");
-    }
     state.live={ syncedAt:data.syncedAt, source:data.source };
     return true;
   }
@@ -788,8 +811,9 @@
         if(!pr) return;
         if(pr.dashboard){ state.dashboard=pr.dashboard; }
         if(pr.pregnancy){ state.pregnancy=pr.pregnancy; }
+        if(pr.race){ const r=pr.race; RACE={ name:r.name||RACE.name, event:r.event||RACE.event, date:r.date?new Date(r.date):RACE.date, goal:r.goal||RACE.goal, goalSec:r.goalSec||RACE.goalSec, splits:(Array.isArray(r.splits)&&r.splits.length)?r.splits:RACE.splits }; }
         // Land on a valid default view for this dashboard type.
-        if(state.dashboard==="prenatal" && ["Performance","Running","Strength","Goals","Reports"].indexOf(state.view)>=0){ state.view="Dashboard"; }
+        if(state.dashboard==="prenatal" && ["Performance","Disciplines","Strength","Goals","Reports"].indexOf(state.view)>=0){ state.view="Dashboard"; }
         render();
       })
       .catch(()=>{});
@@ -812,30 +836,28 @@
     const mv=(k)=>{ const m=byKey(k); return m?m.value:"—"; };
     const src=state.live?("live, synced "+syncAgo(state.live.syncedAt)):"demo data";
     if(state.dashboard==="prenatal") return prenatalCoachPrompt(mv, src);
-    const runs=RUNS.slice(0,5).map(r=>"  - "+r.date+": "+r.type+" — "+r.dist+" km @ "+pace(r.paceSec)+"/km, avg HR "+(r.hr||"—")).join("\n");
     return [
-"You are my endurance running coach. Below is my weekly training check-in for my goal race.",
-"Please review how my week went against the data, then suggest any adjustments to next week's training. Ask me anything you need.",
+"You are my triathlon coach (Apex). Below is my weekly check-in for my goal race.",
+"Review how my week went across swim, bike and run, then suggest adjustments to next week. Ask me anything you need.",
 "",
 "[profile: "+state.profile+"]   (any plan changes apply ONLY to this profile)",
 "",
-"HOW MY WEEK FELT (I'll fill this in):",
+"HOW MY WEEK FELT (I will fill this in):",
 "- Overall how training felt (1-10) and why:",
-"- Any niggles, pain or injury concerns:",
+"- Any niggles, pain or injury concerns (especially shins):",
 "- Sleep and life stress this week:",
 "- Sessions I completed / missed / moved:",
 "- Anything I want changed next week:",
 "",
-"MY CURRENT DATA (from my PerformanceOS dashboard — "+src+"):",
-"- Goal: "+RACE.name+" ("+RACE.dist+"), "+daysTo+" days out, target sub-"+mmss(RACE.goalSec),
-"- Projected 10k: "+mmss(PROJ.k10)+" (range "+mmss(PROJ.band[0])+"–"+mmss(PROJ.band[1])+")",
-"- VO2 max: "+mv("vo2")+" | HRV: "+mv("hrv")+" ms | Resting HR: "+mv("rhr")+" bpm | Body Battery: "+mv("battery"),
-"- Sleep score: "+mv("sleep")+" | Readiness: "+((SCORES.find(s=>s.key==="readiness")||{}).value||"—")+"/100 | Weekly distance: "+mv("wdist")+" km",
-"- 10k PB: "+mv("pb10")+" | 5k PB: "+mv("pb5"),
-"- Recent runs:",
-runs||"  (none recorded)"
+"MY CURRENT DATA (from my dashboard — "+src+"):",
+"- Goal: "+RACE.name+" ("+RACE.event+"), "+daysToRace()+" days out, target "+RACE.goal,
+"- Projected finish: "+hms(splitSum("projSec"))+" vs target "+hms(splitSum("targetSec")),
+"- Swim CSS: "+mv("css")+"/100m | Bike FTP: "+mv("ftp")+" W | Run threshold: "+mv("threshold")+"/km | VO2 max: "+mv("vo2"),
+"- HRV: "+mv("hrv")+" ms | Resting HR: "+mv("rhr")+" bpm | Sleep: "+mv("sleep")+" | Body Battery: "+mv("battery"),
+"- This week is Week "+CURRENT_WEEK+" ("+((PHASES[CURRENT_WEEK-1]||{}).phase||"")+")."
     ].join("\n");
   }
+
   function prenatalCoachPrompt(mv, src){
     const p=state.pregnancy||{};
     const stage=p.trimester?("trimester "+p.trimester):(p.status||"stage to confirm");
