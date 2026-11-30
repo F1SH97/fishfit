@@ -696,6 +696,109 @@
       +'<div style="margin-top:14px">'+block.ex.map(ex=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:7px">'+ex.name+(ex.main?' <span class="kbadge">main lift</span>':'')+'</span></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ex.sets.map(setPill).join("")+'</div></div>').join("")+'</div>'
       +'<p style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.45">Weights are a starting guide — adjust to your level. Rest ~90s on the main lifts and keep 1–2 reps in reserve.</p>';
   }
+  // Structured endurance-session detail (swim / bike / brick) for the session modal.
+  function renderWorkout(o){
+    const chip='<span class="chip" style="background:rgba(79,209,197,0.12);color:var(--cool);border:1px solid rgba(79,209,197,0.3)">'+ic(o.icon||"activity",12)+' '+o.label+'</span>';
+    const focus=o.focus?'<div class="coachbox" style="margin-top:12px"><span style="display:inline-flex;align-items:center;gap:7px;color:var(--warm);font-weight:600;font-size:12.5px">'+ic("compass",15)+' The point</span><p style="margin:7px 0 0;color:var(--dim);font-size:12.5px;line-height:1.5">'+o.focus+'</p></div>':'';
+    const targets=o.targets?'<div style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--dim);line-height:1.5">'+ic("target",14)+'<span><b style="color:var(--text)">Targets:</b> '+o.targets+'</span></div>':'';
+    const secs=(o.sections||[]).map(sec=>'<div style="margin-top:14px"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--warm);font-weight:700;margin-bottom:6px">'+sec.title+'</div>'+sec.steps.map(st=>'<div style="display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--str);flex-shrink:0;margin-top:1px">'+ic("circle-dot",13)+'</span><div style="font-size:12.5px;color:var(--text);line-height:1.45"><b>'+st.do+'</b>'+(st.note?'<div style="color:var(--dim);font-size:11.5px;margin-top:2px">'+st.note+'</div>':'')+'</div></div>').join("")+'</div>').join("");
+    const cues=(o.cues&&o.cues.length)?'<div class="pcard" style="margin-top:14px;padding:12px;background:var(--panel2)"><div style="font-size:11.5px;color:var(--warn);font-weight:600;display:inline-flex;align-items:center;gap:7px">'+ic("eye",13)+' Watch for</div><ul style="margin:8px 0 0;padding-left:18px;color:var(--dim);font-size:12px;line-height:1.6">'+o.cues.map(c=>'<li>'+c+'</li>').join("")+'</ul></div>':'';
+    return chip+focus+targets+secs+cues;
+  }
+  function swimDetail(s){
+    const t=((s.title||"")+" "+(s.target||"")).toLowerCase();
+    let d;
+    if(t.includes("css")||t.includes("endurance")){
+      d={label:"Swim · endurance / CSS",
+         focus:"Threshold swim fitness — hold your form and pace as the set bites.",
+         targets:"CSS ≈ your threshold 100 m pace (~1:45–1:50/100m, from your Garmin swims). Even or negative splits.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"300 m easy",note:"relaxed, build a feel for the water"},{do:"6 × 50 m build (easy→CSS), 15 s rest"}]},
+           {title:"Pre-set",steps:[{do:"4 × 50 m drill (15 s rest)",note:"catch-up / scull — reinforce the catch before the main set"}]},
+           {title:"Main set",steps:[{do:"5 × 100 m @ CSS (15–20 s rest)",note:"hit CSS pace each rep; the last two should match the first two"},{do:"200 m steady @ CSS + 5 s",note:"controlled and long — hold form when tired"}]},
+           {title:"Cool-down",steps:[{do:"100 m easy"}]}],
+         cues:["If anything, negative-split — finish faster than you start","Keep stroke length under fatigue; do not windmill to hit the pace","Sight forward every 6–9 strokes if you are building open-water skills","Streamline off every wall — free speed"]};
+    } else if(t.includes("easy")||t.includes("shakeout")){
+      d={label:"Swim · easy",
+         focus:"Low-stress aerobic swim with a technique focus. Primes Saturday — not a workout.",
+         targets:"Genuinely easy / conversational effort. No pace pressure.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"200 m easy"}]},
+           {title:"Main",steps:[{do:"600–800 m easy continuous",note:"relaxed, bilateral breathing, long stroke"},{do:"4 × 50 m drill mixed in",note:"pick one thing (e.g. the catch) and groove it"}]},
+           {title:"Cool-down",steps:[{do:"100 m easy"}]}],
+         cues:["Keep it truly easy — recovery, not training","One technique cue for the whole swim"]};
+    } else {
+      d={label:"Swim · technique",
+         focus:"Skill before speed. Long, quiet strokes — this is where you claw back the most time.",
+         targets:"Easy-smooth effort (around CSS + 10–15 s/100m). Breathe bilaterally, every 3 strokes.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"200 m easy",note:"mix freestyle / kick / pull, shake out"}]},
+           {title:"Drills — 4 rounds",steps:[{do:"4 × 50 m drill–swim (15 s rest)",note:"25 drill + 25 swim. Rotate: catch-up → single-arm → fingertip-drag → scull"}]},
+           {title:"Main set",steps:[{do:"8 × 50 m form (15 s rest)",note:"long and smooth; count strokes per length and hold the count"},{do:"4 × 25 m build (full rest)",note:"accelerate to fast-but-relaxed — speed without tensing up"}]},
+           {title:"Cool-down",steps:[{do:"100 m easy",note:"backstroke or easy free, long exhale"}]}],
+         cues:["Catch early — fingertips down, press the water back (not down)","Exhale fully underwater; the inhale is quick and low to the shoulder","Count strokes/length and try to hold or lower it as you fatigue","Head still, eyes down — rotate from the hips"]};
+    }
+    d.icon="droplets";
+    return renderWorkout(d);
+  }
+  function bikeDetail(s){
+    const t=((s.title||"")+" "+(s.target||"")).toLowerCase();
+    let d;
+    if(t.includes("threshold")){
+      d={label:"Bike · threshold intervals",
+         focus:"Raise your sustainable power — the engine for the 40 km leg. Even efforts beat heroics.",
+         targets:"Threshold = comfortably-hard, ~1-hour race effort. ~FTP 248 W (if you ride power) / HR 160–170. Cadence 90+.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"15 min",note:"easy spin → 3 × 1 min builds to threshold, 1 min easy between"}]},
+           {title:"Main set",steps:[{do:"4–5 × 6 min @ threshold (3 min easy between)",note:"hold steady power/HR across every rep; cadence 90+"}]},
+           {title:"Cool-down",steps:[{do:"10 min easy"}]}],
+         cues:["The first rep should feel almost too easy — even-paced wins","Hold cadence up; grinding a big gear just spikes fatigue","If power/HR drops more than ~5% on a rep, end the set — quality over quantity"]};
+    } else if(t.includes("race effort")||t.includes("3×10")||t.includes("3x10")){
+      d={label:"Bike · race-effort",
+         focus:"Rehearse Olympic bike intensity in your race position. Strong, even, repeatable.",
+         targets:"Just under threshold / RPE 7 / ~90–95% FTP. Hold aero. Remember the 10 km run after.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"15 min easy + 3 × 1 min builds"}]},
+           {title:"Main set",steps:[{do:"3 × 10 min @ race effort (5 min easy between)",note:"settle into your race/aero position; drink and fuel during the efforts"}]},
+           {title:"Cool-down",steps:[{do:"10 min easy"}]}],
+         cues:["Pace it like the race — you are NOT emptying the tank, you still have to run 10 km","Practice eating and drinking in aero, at effort","If the legs are good, build the final interval slightly"]};
+    } else if(t.includes("3×3")||t.includes("3x3")||t.includes("opener")){
+      d={label:"Bike · openers",
+         focus:"Wake the legs up. Short, sharp, loads of rest — finish fresher than you started.",
+         targets:"RPE 7 for a few minutes total. Prime, do not fatigue.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"10 min easy"}]},
+           {title:"Main",steps:[{do:"3 × 3 min @ race effort (3 min easy between)"}]},
+           {title:"Cool-down",steps:[{do:"5 min easy"}]}],
+         cues:["Stop while you still feel springy","Low volume is the point — you are tapering"]};
+    } else {
+      d={label:"Bike · Zone 2 aerobic",
+         focus:"Build the aerobic engine without digging a hole. Smooth, fuelled, controlled.",
+         targets:"HR 135–150 (zone 2) / RPE 3–4 / an 'all-day' effort. Cadence 85–95.",
+         sections:[
+           {title:"Warm-up",steps:[{do:"10 min easy spin",note:"lift gradually into zone 2"}]},
+           {title:"Main",steps:[{do:"Steady zone 2 for the prescribed duration",note:"hold HR 135–150; if it drifts up, shift to an easier gear — this is aerobic"},{do:"4 × 20 s spin-ups",note:"high cadence 100+ in an easy gear, full recovery — neuromuscular, stays easy on HR"}]},
+           {title:"Cool-down",steps:[{do:"5 min easy"}]}],
+         cues:["Cap the HR — easy days are what let the hard days be hard","Round pedal stroke, no mashing; relax shoulders and hands","Drink ~1 bottle/hour and rehearse race fuelling on the longer rides"]};
+    }
+    d.icon="bike";
+    return renderWorkout(d);
+  }
+  function brickDetail(s){
+    const m=(s.title||"").match(/(\d+)\s*k[^0-9]*ride.*?(\d+)\s*k[^0-9]*run/i);
+    const ride=m?m[1]:null, run=m?m[2]:null;
+    const sim=/sim/i.test(s.title||"");
+    const d={label:sim?"Brick · race simulation":"Brick · ride + run off bike",icon:"layers",
+      focus:"The key weekend session: ride strong, then run on tired legs. Rehearse transitions and race fuelling.",
+      targets:"Ride mostly aerobic (lift late); run at controlled effort — NOT a time trial. Eat and drink on the bike.",
+      sections:[
+        {title:"Ride",steps:[{do:(ride? ride+" km ride":"Ride (per today's title)"),note:"mostly zone 2; last 10–15 min build toward race effort. Fuel every 20–30 min"}]},
+        {title:"Transition (T1→T2)",steps:[{do:"Practise the full transition",note:"rack the bike, helmet off, shoes/number on, out running fast — lay kit out race-style and time it"}]},
+        {title:"Run off the bike",steps:[{do:(run? run+" km run off the bike":"Run off the bike (per today's title)"),note:"legs feel heavy/wobbly for ~800 m — hold form, quick cadence (90+), then settle to easy-steady"}]},
+        {title:"Cool-down",steps:[{do:"5 min easy walk/jog + stretch"}]}],
+      cues:["The first km off the bike is the skill — relax, shorten the stride, let the pace come to you","Fuel and take electrolytes on the bike so the run does not cramp (your known limiter)","Time your transition and trim it a little each week",sim?"Treat this like race day: same kit, same nutrition, same pacing":"Keep the run controlled — this builds durability, not a PB"]};
+    return renderWorkout(d);
+  }
   function sessionModal(id){
     const s=findSession(id); if(!s) return "";
     const meta=SPORT[s.kind]||{icon:"dumbbell",color:"var(--str)"};
@@ -703,6 +806,9 @@
     const graded=s.comp==="hr"?"heart-rate zone":s.comp==="pace"?"pace-in-range":s.comp==="load"?"load & soreness":"completion";
     let body;
     if(isStr){ body=strengthDetail(s); }
+    else if(s.kind==="swim"){ body=swimDetail(s); }
+    else if(s.kind==="bike"){ body=bikeDetail(s); }
+    else if(s.kind==="brick"){ body=brickDetail(s); }
     else {
       const why={quality:"6\u00d7800 at 5:40\u20135:50 sits just under goal 10k pace — the stimulus that lifts your threshold toward sub-60. Graded on whether the reps land in the pace window.",easy:"Kept aerobic on purpose (HR 140\u2013155). Graded on time-in-zone, not pace — running these too hard is the #1 way easy days steal from your quality sessions.",long:"Aerobic base with an optional goal-pace finish. The long run is the other hard day of the week, which is why the guardrail watches what sits beside it.",bike:"Zone 2 support volume (HR 135\u2013150). Aerobic load without the impact — and the swap target if shin pain flares.",strides:"Supporting work. Light by design; the app won\'t let it drift into a hard day.",mobility:"Supporting work. Light by design.",rest:"Full recovery."}[s.kind]||"Supporting work.";
       body='<div class="coachbox"><span style="display:inline-flex;align-items:center;gap:7px;color:var(--warm);font-weight:600;font-size:12.5px">'+ic("compass",15)+' Why this session</span><p style="margin:7px 0 0;color:var(--dim);font-size:12.5px;line-height:1.5">'+why+'</p></div>';
