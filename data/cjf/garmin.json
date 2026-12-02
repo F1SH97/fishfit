@@ -1,13 +1,13 @@
 {
   "live": true,
-  "syncedAt": "2026-11-30T19:14:37+00:00",
+  "syncedAt": "2026-12-02T02:31:21+00:00",
   "source": "Garmin Connect",
   "metrics": {
     "vo2": "44.3",
-    "hrv": "90",
-    "sleep": "91",
-    "rhr": "43",
-    "battery": "100",
+    "hrv": "96",
+    "sleep": "81",
+    "rhr": "41",
+    "battery": "99",
     "pb5": "27:02",
     "pb10": "57:11"
   },
@@ -15,13 +15,21 @@
     "readiness": 99
   },
   "predictions": {
-    "k10": 3430,
+    "k10": 3438,
     "band": [
-      3344,
-      3516
+      3352,
+      3524
     ]
   },
   "sessions": [
+    {
+      "date": "Tue 1 Dec",
+      "sport": "bike",
+      "type": "Indoor Cycling",
+      "detail": "1:00:04",
+      "metric": "1:00:04",
+      "hr": 120
+    },
     {
       "date": "Sat 21 Nov",
       "sport": "swim",
@@ -61,14 +69,6 @@
       "detail": "35.3 km",
       "metric": "21.4 km/h",
       "hr": 146
-    },
-    {
-      "date": "Tue 10 Nov",
-      "sport": "run",
-      "type": "Brisbane Running",
-      "detail": "3.6 km",
-      "metric": "5:39/km",
-      "hr": 166
     }
   ]
 }
