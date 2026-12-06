@@ -1,27 +1,46 @@
 {
   "live": true,
-  "syncedAt": "2026-12-02T02:31:21+00:00",
+  "syncedAt": "2026-12-06T23:26:55+00:00",
   "source": "Garmin Connect",
   "metrics": {
-    "vo2": "44.3",
-    "hrv": "96",
-    "sleep": "81",
-    "rhr": "41",
-    "battery": "99",
+    "vo2": "43.9",
+    "hrv": "93",
+    "sleep": "74",
+    "rhr": "45",
+    "battery": "90",
     "pb5": "27:02",
-    "pb10": "57:11"
+    "pb10": "57:11",
+    "bikedist": "53",
+    "rundist": "3",
+    "wdist": "3"
   },
   "scores": {
-    "readiness": 99
+    "readiness": 25
   },
   "predictions": {
-    "k10": 3438,
+    "k10": 3443,
     "band": [
-      3352,
-      3524
+      3357,
+      3529
     ]
   },
   "sessions": [
+    {
+      "date": "Sat 5 Dec",
+      "sport": "bike",
+      "type": "Brisbane Cycling",
+      "detail": "52.9 km",
+      "metric": "20.1 km/h",
+      "hr": 140
+    },
+    {
+      "date": "Wed 2 Dec",
+      "sport": "run",
+      "type": "Sydney - Week 1 Tempo",
+      "detail": "2.8 km",
+      "metric": "6:40/km",
+      "hr": 168
+    },
     {
       "date": "Tue 1 Dec",
       "sport": "bike",
@@ -53,22 +72,6 @@
       "detail": "3.2 km",
       "metric": "7:09/km",
       "hr": 151
-    },
-    {
-      "date": "Fri 13 Nov",
-      "sport": "run",
-      "type": "Brisbane Running",
-      "detail": "2.5 km",
-      "metric": "5:17/km",
-      "hr": 180
-    },
-    {
-      "date": "Fri 13 Nov",
-      "sport": "bike",
-      "type": "Brisbane Cycling",
-      "detail": "35.3 km",
-      "metric": "21.4 km/h",
-      "hr": 146
     }
   ]
 }
