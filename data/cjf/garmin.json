@@ -1,13 +1,13 @@
 {
   "live": true,
-  "syncedAt": "2026-12-06T23:26:55+00:00",
+  "syncedAt": "2026-12-07T19:33:57+00:00",
   "source": "Garmin Connect",
   "metrics": {
     "vo2": "43.9",
-    "hrv": "93",
-    "sleep": "74",
-    "rhr": "45",
-    "battery": "90",
+    "hrv": "87",
+    "sleep": "82",
+    "rhr": "47",
+    "battery": "79",
     "pb5": "27:02",
     "pb10": "57:11",
     "bikedist": "53",
@@ -15,16 +15,32 @@
     "wdist": "3"
   },
   "scores": {
-    "readiness": 25
+    "readiness": 43
   },
   "predictions": {
-    "k10": 3443,
+    "k10": 3444,
     "band": [
-      3357,
-      3529
+      3358,
+      3530
     ]
   },
   "sessions": [
+    {
+      "date": "Mon 7 Dec",
+      "sport": "bike",
+      "type": "Indoor Cycling",
+      "detail": "1:00:04",
+      "metric": "1:00:04",
+      "hr": 123
+    },
+    {
+      "date": "Mon 7 Dec",
+      "sport": "strength",
+      "type": "Strength",
+      "detail": "36:08",
+      "metric": "36:08",
+      "hr": 98
+    },
     {
       "date": "Sat 5 Dec",
       "sport": "bike",
@@ -56,22 +72,6 @@
       "detail": "23.0 km",
       "metric": "1:29:23",
       "hr": 101
-    },
-    {
-      "date": "Fri 20 Nov",
-      "sport": "bike",
-      "type": "Indoor Cycling",
-      "detail": "15:14",
-      "metric": "15:14",
-      "hr": 123
-    },
-    {
-      "date": "Tue 17 Nov",
-      "sport": "run",
-      "type": "Brisbane Running",
-      "detail": "3.2 km",
-      "metric": "7:09/km",
-      "hr": 151
     }
   ]
 }
