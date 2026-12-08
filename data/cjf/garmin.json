@@ -1,13 +1,13 @@
 {
   "live": true,
-  "syncedAt": "2026-12-07T19:33:57+00:00",
+  "syncedAt": "2026-12-08T18:27:38+00:00",
   "source": "Garmin Connect",
   "metrics": {
     "vo2": "43.9",
-    "hrv": "87",
-    "sleep": "82",
-    "rhr": "47",
-    "battery": "79",
+    "hrv": "95",
+    "sleep": "92",
+    "rhr": "43",
+    "battery": "100",
     "pb5": "27:02",
     "pb10": "57:11",
     "bikedist": "53",
@@ -15,13 +15,13 @@
     "wdist": "3"
   },
   "scores": {
-    "readiness": 43
+    "readiness": 63
   },
   "predictions": {
-    "k10": 3444,
+    "k10": 3451,
     "band": [
-      3358,
-      3530
+      3365,
+      3537
     ]
   },
   "sessions": [
